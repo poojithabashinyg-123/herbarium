@@ -16,6 +16,7 @@
       </div>
       <div class="hud-group">
         <span class="hud-pill" id="hudSpores">✦ 0/0</span>
+        <span class="hud-pill" id="hudLocks" title="Pin-Lock Gates Unlocked">🔒 0/0</span>
         <span class="hud-pill hud-contam" id="hudContamWrap" title="Spore Contamination">
           BIO <span class="contam-bar"><span class="contam-fill" id="contamFill"></span></span>
         </span>
@@ -52,6 +53,7 @@
           <div class="actions">
             <button class="btn btn-primary" id="btnStart">Play Game</button>
             <button class="btn btn-secondary" id="btnLevelSelect">Select Level</button>
+            <button class="btn btn-secondary" id="btnInstructions">Instructions</button>
           </div>
           <div class="controls-hint">
             <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
@@ -59,6 +61,22 @@
             <span><kbd>E</kbd> Interact</span>
             <span><kbd>R</kbd> Restart</span>
             <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section class="overlay" id="overlayInstructions">
+        <div class="card">
+          <div class="badge">HOW TO PLAY</div>
+          <h2 class="overlay-title">Instructions</h2>
+          <p class="subtitle">
+            Move with <kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> and jump with <kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd>.<br />
+            Align with brass <strong>Solenoids</strong> and press <kbd>E</kbd> on the cyan pulse to unlock the linked <strong>Pin-Lock</strong> gates.<br />
+            Cross <strong>Unstable Tiles</strong> before their 2.0s timer collapses, and avoid <strong>TOXIC</strong> spore clouds before contamination reaches 100%.
+          </p>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnInstructionsBack">Got It</button>
           </div>
         </div>
       </section>

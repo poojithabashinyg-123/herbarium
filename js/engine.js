@@ -32,6 +32,7 @@ window.Game = window.Game || {};
   const hudLevel = document.getElementById("hudLevel");
   const hudLevelName = document.getElementById("hudLevelName");
   const hudSpores = document.getElementById("hudSpores");
+  const hudLocks = document.getElementById("hudLocks");
   const hudContamWrap = document.getElementById("hudContamWrap");
   const contamFill = document.getElementById("contamFill");
   const hudLives = document.getElementById("hudLives");
@@ -44,6 +45,7 @@ window.Game = window.Game || {};
   const overlays = {
     loading: document.getElementById("overlayLoading"),
     menu: document.getElementById("overlayMenu"),
+    instructions: document.getElementById("overlayInstructions"),
     levels: document.getElementById("overlayLevels"),
     paused: document.getElementById("overlayPause"),
     levelComplete: document.getElementById("overlayComplete"),
@@ -113,6 +115,11 @@ window.Game = window.Game || {};
     hudLevel.textContent = `LVL ${level.index + 1}/${Levels.count}`;
     hudLevelName.textContent = level.name;
     hudSpores.textContent = `✦ ${st.sporesCollected}/${level.spores.length}`;
+    if (hudLocks) {
+      const locks = level.pinLocks || [];
+      const openCount = locks.filter((l) => l.open).length;
+      hudLocks.textContent = `${openCount === locks.length && locks.length > 0 ? "🔓" : "🔒"} ${openCount}/${locks.length}`;
+    }
     hudLives.textContent = `♥ ${st.lives}`;
     hudTimer.textContent = formatTime(st.levelTime);
     if (contamFill) contamFill.style.width = `${Math.round(contamination)}%`;
@@ -599,6 +606,12 @@ window.Game = window.Game || {};
   document.getElementById("btnLevelSelect").addEventListener("click", () => {
     buildLevelGrid();
     State.setMode(MODES.LEVELS);
+  });
+  document.getElementById("btnInstructions").addEventListener("click", () => {
+    setOverlay("instructions");
+  });
+  document.getElementById("btnInstructionsBack").addEventListener("click", () => {
+    setOverlay("menu");
   });
   document.getElementById("btnBackToMenu").addEventListener("click", () => {
     State.setMode(MODES.MENU);
