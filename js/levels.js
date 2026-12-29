@@ -34,14 +34,14 @@ window.Game.Levels = (function () {
     pulseWindow: 0.28,
   });
 
-  // Progressive rhythmic pulse difficulty across levels 1-6
+  // Relaxed rhythmic pulse difficulty across levels 1-6
   const PULSE_DIFFICULTY = [
-    { total: 2, period: 1.45, window: 0.28 }, // Level 1
-    { total: 2, period: 1.25, window: 0.25 }, // Level 2
-    { total: 3, period: 1.12, window: 0.22 }, // Level 3
-    { total: 3, period: 0.98, window: 0.19 }, // Level 4
-    { total: 4, period: 0.88, window: 0.17 }, // Level 5
-    { total: 5, period: 0.78, window: 0.15 }, // Level 6
+    { total: 1, period: 1.65, window: 0.45 }, // Level 1
+    { total: 2, period: 1.50, window: 0.40 }, // Level 2
+    { total: 2, period: 1.38, window: 0.36 }, // Level 3
+    { total: 2, period: 1.28, window: 0.34 }, // Level 4
+    { total: 2, period: 1.35, window: 0.38 }, // Level 5 (easier)
+    { total: 2, period: 1.30, window: 0.36 }, // Level 6 (easier)
   ];
 
   // Reusable level layout building blocks
@@ -352,9 +352,9 @@ window.Game.Levels = (function () {
         P(2180, 280, 380, 400, "brass"),
       ],
       movingPlatforms: [
-        MP(320, 490, 100, 22, 110, -40, 1.7, 0),
-        MP(840, 440, 100, 22, 100, 0, 1.85, 0.5),
-        MP(1400, 390, 110, 22, 120, -60, 1.85, 1.0),
+        MP(320, 490, 100, 22, 110, -40, 1.2, 0),
+        MP(840, 440, 100, 22, 100, 0, 1.3, 0.5),
+        MP(1400, 390, 110, 22, 120, -60, 1.3, 1.0),
       ],
       unstableTiles: [
         UT(440, 480, 84),
@@ -362,9 +362,9 @@ window.Game.Levels = (function () {
         UT(1890, 410, 74),
       ],
       sporeClouds: [
-        SC(670, 380, 60, 95, 0.9, 3.8, 0),
-        SC(1190, 320, 60, 100, 0.95, 3.8, 1.5),
-        SC(1960, 280, 58, 90, 0.9, 3.6, 2.2),
+        SC(670, 380, 56, 80, 0.65, 4.8, 0),
+        SC(1190, 320, 56, 85, 0.65, 4.8, 1.5),
+        SC(1960, 280, 54, 75, 0.65, 4.6, 2.2),
       ],
       spores: [
         SP(160, 480),
@@ -387,11 +387,11 @@ window.Game.Levels = (function () {
         TH(1700, 452, 54),
       ],
       beetles: [
-        B(560, 448, 550, 770, 108),
-        B(1090, 388, 1070, 1300, 112),
-        B(1650, 448, 1645, 1800, 100),
+        B(560, 448, 550, 770, 75),
+        B(1090, 388, 1070, 1300, 78),
+        B(1650, 448, 1645, 1800, 72),
       ],
-      checkpoints: [CP(1080, 358)],
+      checkpoints: [CP(1080, 358), CP(1680, 418)],
       solenoids: [
         SOL(890, 242, "s5a"),
         SOL(1750, 422, "s5b"),
@@ -423,8 +423,8 @@ window.Game.Levels = (function () {
         P(2380, 200, 380, 520, "brass"),
       ],
       movingPlatforms: [
-        MP(860, 440, 100, 22, 110, -60, 1.9, 0),
-        MP(1610, 340, 104, 22, 115, 0, 2.0, 0.7),
+        MP(860, 440, 100, 22, 110, -60, 1.3, 0),
+        MP(1610, 340, 104, 22, 115, 0, 1.35, 0.7),
       ],
       unstableTiles: [
         UT(970, 460, 90),
@@ -432,9 +432,9 @@ window.Game.Levels = (function () {
         UT(2290, 250, 80),
       ],
       sporeClouds: [
-        SC(720, 350, 62, 100, 0.95, 3.6, 0),
-        SC(1470, 240, 58, 90, 1.0, 3.4, 1.2),
-        SC(2050, 290, 62, 100, 0.95, 3.5, 2.5),
+        SC(720, 350, 56, 80, 0.65, 4.8, 0),
+        SC(1470, 240, 54, 75, 0.7, 4.6, 1.2),
+        SC(2050, 290, 56, 80, 0.65, 4.6, 2.5),
       ],
       spores: [
         SP(160, 550),
@@ -458,9 +458,9 @@ window.Game.Levels = (function () {
         TH(1900, 372, 54),
       ],
       beetles: [
-        B(610, 418, 605, 780, 105),
-        B(1100, 458, 1090, 1265, 115),
-        B(1850, 368, 1845, 2020, 115),
+        B(610, 418, 605, 780, 72),
+        B(1100, 458, 1090, 1265, 78),
+        B(1850, 368, 1845, 2020, 78),
       ],
       checkpoints: [CP(1100, 428), CP(1860, 338)],
       solenoids: [

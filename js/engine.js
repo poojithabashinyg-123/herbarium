@@ -526,14 +526,14 @@ window.Game = window.Game || {};
     }
 
     if (inDangerCloud) {
-      contamination = Math.min(100, contamination + 48 * dt);
+      contamination = Math.min(100, contamination + 24 * dt);
       if (contamination >= 100) {
         Audio.hurt();
         triggerShake(8, 0.3);
         State.setMode(MODES.GAME_OVER);
       }
     } else {
-      contamination = Math.max(0, contamination - 16 * dt);
+      contamination = Math.max(0, contamination - 28 * dt);
     }
     if (contamFill) contamFill.style.width = `${Math.round(contamination)}%`;
     if (hudContamWrap) hudContamWrap.classList.toggle("warn", contamination >= 65);
