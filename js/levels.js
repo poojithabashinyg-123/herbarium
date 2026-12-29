@@ -334,34 +334,38 @@ window.Game.Levels = (function () {
     },
 
     // =========================================================================
-    // LEVEL 5: Coil Foundry (Faster solenoid lifts, thorn hazards, gauntlets)
+    // LEVEL 5: Rhythm Flower Lab (Fast pulses, dual solenoids, crumbling tiles)
     // =========================================================================
     {
-      name: "Coil Foundry",
+      name: "Rhythm Flower Lab",
       theme: { skyTop: "#2f241c", skyBottom: "#6e4e2e", arch: "rgba(242,204,115,0.13)" },
-      width: 2480,
+      width: 2560,
       height: 680,
       spawn: { x: 60, y: 470 },
-      goal: { x: 2340, y: 204, w: 46, h: 76 },
+      goal: { x: 2420, y: 204, w: 46, h: 76 },
       platforms: [
         P(0, 530, 260, 150, "brass"),
         P(540, 470, 260, 210, "brass"),
+        P(860, 290, 150, 28, "brass"),
         P(1060, 410, 280, 270),
         P(1640, 470, 240, 210, "brass"),
         P(1940, 360, 160, 32),
-        P(2180, 280, 300, 400, "brass"),
-        // Mid bonus island
-        P(860, 290, 130, 28, "brass"),
+        P(2180, 280, 380, 400, "brass"),
       ],
       movingPlatforms: [
         MP(320, 490, 100, 22, 110, -40, 1.7, 0),
         MP(840, 440, 100, 22, 100, 0, 1.85, 0.5),
         MP(1400, 390, 110, 22, 120, -60, 1.85, 1.0),
       ],
-      unstableTiles: [UT(440, 480, 84), UT(1530, 430, 90)],
+      unstableTiles: [
+        UT(440, 480, 84),
+        UT(1530, 430, 90),
+        UT(1890, 410, 74),
+      ],
       sporeClouds: [
         SC(670, 380, 60, 95, 0.9, 3.8, 0),
         SC(1190, 320, 60, 100, 0.95, 3.8, 1.5),
+        SC(1960, 280, 58, 90, 0.9, 3.6, 2.2),
       ],
       spores: [
         SP(160, 480),
@@ -389,20 +393,26 @@ window.Game.Levels = (function () {
         B(1650, 448, 1645, 1800, 100),
       ],
       checkpoints: [CP(1080, 358)],
-      solenoids: [SOL(890, 242, "s5")],
-      pinLocks: [LOCK(2260, 140, 26, 140, "s5")],
+      solenoids: [
+        SOL(890, 242, "s5a"),
+        SOL(1750, 422, "s5b"),
+      ],
+      pinLocks: [
+        LOCK(2240, 140, 26, 140, "s5a"),
+        LOCK(2310, 140, 26, 140, "s5b"),
+      ],
     },
 
     // =========================================================================
-    // LEVEL 6: Solenoid Apex (Grand finale combining all mechanics)
+    // LEVEL 6: Flora Master Challenge (Grand finale combining all mechanics)
     // =========================================================================
     {
-      name: "Solenoid Apex",
+      name: "Flora Master Challenge",
       theme: { skyTop: "#1a2238", skyBottom: "#3b5968", arch: "rgba(242,204,115,0.14)" },
-      width: 2680,
+      width: 2760,
       height: 720,
       spawn: { x: 60, y: 540 },
-      goal: { x: 2540, y: 124, w: 46, h: 76 },
+      goal: { x: 2620, y: 124, w: 46, h: 76 },
       platforms: [
         P(0, 600, 260, 120),
         P(340, 520, 180, 30, "brass"),
@@ -411,13 +421,17 @@ window.Game.Levels = (function () {
         P(1390, 320, 180, 30),
         P(1840, 390, 220, 30, "brass"),
         P(2120, 310, 180, 30),
-        P(2380, 200, 300, 520, "brass"),
+        P(2380, 200, 380, 520, "brass"),
       ],
       movingPlatforms: [
         MP(860, 440, 100, 22, 110, -60, 1.9, 0),
         MP(1610, 340, 104, 22, 115, 0, 2.0, 0.7),
       ],
-      unstableTiles: [UT(970, 460, 90), UT(1730, 370, 90), UT(2290, 250, 80)],
+      unstableTiles: [
+        UT(970, 460, 90),
+        UT(1730, 370, 90),
+        UT(2290, 250, 80),
+      ],
       sporeClouds: [
         SC(720, 350, 62, 100, 0.95, 3.6, 0),
         SC(1470, 240, 58, 90, 1.0, 3.4, 1.2),
@@ -433,7 +447,7 @@ window.Game.Levels = (function () {
         SP(1710, 280),
         SP(1940, 340),
         SP(2200, 260),
-        SP(2460, 150),
+        SP(2520, 150),
       ],
       springs: [
         SPR(1280, 464),
@@ -450,8 +464,16 @@ window.Game.Levels = (function () {
         B(1850, 368, 1845, 2020, 115),
       ],
       checkpoints: [CP(1100, 428), CP(1860, 338)],
-      solenoids: [SOL(1450, 272, "s6")],
-      pinLocks: [LOCK(2455, 60, 26, 140, "s6")],
+      solenoids: [
+        SOL(1190, 432, "s6a"),
+        SOL(1450, 272, "s6b"),
+        SOL(2170, 262, "s6c"),
+      ],
+      pinLocks: [
+        LOCK(2435, 60, 26, 140, "s6a"),
+        LOCK(2495, 60, 26, 140, "s6b"),
+        LOCK(2555, 60, 26, 140, "s6c"),
+      ],
     },
   ];
 
