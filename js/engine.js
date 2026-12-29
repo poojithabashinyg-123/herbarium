@@ -32,6 +32,8 @@ window.Game = window.Game || {};
   const hudLevel = document.getElementById("hudLevel");
   const hudLevelName = document.getElementById("hudLevelName");
   const hudSpores = document.getElementById("hudSpores");
+  const hudContamWrap = document.getElementById("hudContamWrap");
+  const contamFill = document.getElementById("contamFill");
   const hudLives = document.getElementById("hudLives");
   const hudTimer = document.getElementById("hudTimer");
   const btnMute = document.getElementById("btnMute");
@@ -62,6 +64,7 @@ window.Game = window.Game || {};
   let spawnPoint = { ...level.spawn };
   let particles = [];
   let worldTime = 0;
+  let contamination = 0; // 0..100
   let camX = 0;
   let camY = 0;
   let shakeTimer = 0;
@@ -112,6 +115,8 @@ window.Game = window.Game || {};
     hudSpores.textContent = `✦ ${st.sporesCollected}/${level.spores.length}`;
     hudLives.textContent = `♥ ${st.lives}`;
     hudTimer.textContent = formatTime(st.levelTime);
+    if (contamFill) contamFill.style.width = `${Math.round(contamination)}%`;
+    if (hudContamWrap) hudContamWrap.classList.toggle("warn", contamination >= 65);
     btnMute.textContent = Audio.isMuted() ? "🔇" : "🔊";
   }
 
@@ -165,6 +170,7 @@ window.Game = window.Game || {};
     spawnPoint = { ...level.spawn };
     player = Entities.createPlayer(spawnPoint.x, spawnPoint.y);
     particles = [];
+    contamination = 0;
     camX = 0;
     camY = Math.max(0, level.height - C.VIEW_H);
     Input.clearEdges();
@@ -497,6 +503,35 @@ window.Game = window.Game || {};
     }
   }
 
+  function updateSporeClouds(dt) {
+    let inDangerCloud = false;
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+
+    for (const c of level.sporeClouds || []) {
+      c.x = c.baseX + Math.sin(worldTime * c.speed + c.phase) * c.driftX;
+      c.y = c.baseY + Math.cos(worldTime * (c.speed * 0.65) + c.phase) * 14;
+      const cyclePos = ((worldTime + c.phase) % c.cycle) / c.cycle;
+      c.danger = cyclePos >= 0.5;
+      if (c.danger && Math.hypot(px - c.x, py - c.y) < c.r) {
+        inDangerCloud = true;
+      }
+    }
+
+    if (inDangerCloud) {
+      contamination = Math.min(100, contamination + 48 * dt);
+      if (contamination >= 100) {
+        Audio.hurt();
+        triggerShake(8, 0.3);
+        State.setMode(MODES.GAME_OVER);
+      }
+    } else {
+      contamination = Math.max(0, contamination - 16 * dt);
+    }
+    if (contamFill) contamFill.style.width = `${Math.round(contamination)}%`;
+    if (hudContamWrap) hudContamWrap.classList.toggle("warn", contamination >= 65);
+  }
+
   function step(dt) {
     worldTime += dt;
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
@@ -506,6 +541,7 @@ window.Game = window.Game || {};
     State.tickLevelTime(dt);
     updateMovingPlatforms(dt);
     updateUnstableTiles(dt);
+    updateSporeClouds(dt);
     updatePlayer(dt);
     updateWorldInteractions(dt);
     updateParticles(dt);
@@ -534,6 +570,7 @@ window.Game = window.Game || {};
       camY,
       shakeX,
       shakeY,
+      contamination,
       time: worldTime,
     });
 

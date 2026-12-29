@@ -19,6 +19,9 @@ window.Game.Levels = (function () {
     timer: 2.0,
     respawnTimer: 0,
   });
+  const SC = (x, y, r = 56, driftX = 80, speed = 0.7, cycle = 5.0, phase = 0) => ({
+    x, y, baseX: x, baseY: y, r, driftX, speed, cycle, phase, danger: false,
+  });
   const SOL = (x, y, id) => ({
     x, y, w: 40, h: 48, id,
     active: false,
@@ -109,6 +112,7 @@ window.Game.Levels = (function () {
       ],
       movingPlatforms: [],
       unstableTiles: [UT(730, 420, 62)],
+      sporeClouds: [SC(920, 320, 54, 70, 0.6, 5.2, 0)],
       spores: [
         SP(220, 430), SP(280, 430),
         SP(590, 390), SP(640, 390),
@@ -148,6 +152,7 @@ window.Game.Levels = (function () {
       ],
       movingPlatforms: [],
       unstableTiles: [UT(990, 480, 74)],
+      sporeClouds: [SC(1240, 270, 56, 85, 0.7, 4.8, 1.0)],
       spores: [
         SP(200, 500),
         SP(560, 460), SP(620, 460),
@@ -197,6 +202,10 @@ window.Game.Levels = (function () {
         MP(1480, 390, 120, 22, 130, -50, 1.4, 0.3),
       ],
       unstableTiles: [UT(500, 440, 90)],
+      sporeClouds: [
+        SC(740, 360, 56, 75, 0.75, 4.6, 0.4),
+        SC(1580, 310, 58, 90, 0.7, 4.4, 2.0),
+      ],
       spores: [
         SP(180, 430),
         SP(420, 380),
@@ -245,6 +254,10 @@ window.Game.Levels = (function () {
         MP(1680, 260, 96, 22, 0, -70, 1.3, 1.1),
       ],
       unstableTiles: [UT(1450, 410, 82), UT(1750, 390, 70)],
+      sporeClouds: [
+        SC(1050, 310, 58, 90, 0.8, 4.2, 0.2),
+        SC(1900, 330, 56, 80, 0.75, 4.0, 1.8),
+      ],
       spores: [
         SP(200, 510),
         SP(460, 450),
@@ -300,6 +313,10 @@ window.Game.Levels = (function () {
         MP(1400, 390, 110, 22, 120, -60, 1.85, 1.0),
       ],
       unstableTiles: [UT(440, 480, 84), UT(1530, 430, 90)],
+      sporeClouds: [
+        SC(670, 380, 60, 95, 0.9, 3.8, 0),
+        SC(1190, 320, 60, 100, 0.95, 3.8, 1.5),
+      ],
       spores: [
         SP(160, 480),
         SP(400, 390),
@@ -355,6 +372,11 @@ window.Game.Levels = (function () {
         MP(1610, 340, 104, 22, 115, 0, 2.0, 0.7),
       ],
       unstableTiles: [UT(970, 460, 90), UT(1730, 370, 90), UT(2290, 250, 80)],
+      sporeClouds: [
+        SC(720, 350, 62, 100, 0.95, 3.6, 0),
+        SC(1470, 240, 58, 90, 1.0, 3.4, 1.2),
+        SC(2050, 290, 62, 100, 0.95, 3.5, 2.5),
+      ],
       spores: [
         SP(160, 550),
         SP(420, 470),
@@ -406,6 +428,7 @@ window.Game.Levels = (function () {
         timer: 2.0,
         respawnTimer: 0,
       })),
+      sporeClouds: (raw.sporeClouds || []).map((c) => ({ ...c, danger: false })),
       spores: raw.spores.map((s) => ({ ...s, collected: false })),
       springs: raw.springs.map((s) => ({ ...s, bounceTimer: 0 })),
       thorns: raw.thorns.map((t) => ({ ...t })),

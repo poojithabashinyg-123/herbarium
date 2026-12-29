@@ -70,6 +70,41 @@ body {
   border-color: rgba(217, 164, 65, 0.55);
 }
 
+.hud-contam {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-contam.warn {
+  border-color: var(--danger);
+  color: #ffb0a2;
+  animation: contamPulse 0.6s ease-in-out infinite alternate;
+}
+
+.contam-bar {
+  width: 64px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.contam-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6ce5c8, #ffe066 60%, #e26d5a);
+  transition: width 0.08s linear;
+}
+
+@keyframes contamPulse {
+  from { box-shadow: 0 0 0 rgba(226, 109, 90, 0.1); }
+  to { box-shadow: 0 0 12px rgba(226, 109, 90, 0.65); }
+}
+
 .icon-btn {
   width: 34px;
   height: 34px;

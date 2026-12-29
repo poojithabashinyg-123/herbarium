@@ -710,8 +710,44 @@ window.Game.Renderer = (function () {
     ctx.restore();
   }
 
+  function drawSporeCloud(ctx, c, time) {
+    const pulse = 0.88 + Math.sin(time * (c.danger ? 7 : 2.2) + c.phase) * 0.12;
+    const r = c.r * pulse;
+
+    ctx.save();
+    const grad = ctx.createRadialGradient(c.x, c.y, r * 0.1, c.x, c.y, r);
+    if (c.danger) {
+      grad.addColorStop(0, "rgba(226, 90, 115, 0.52)");
+      grad.addColorStop(0.65, "rgba(180, 60, 95, 0.28)");
+      grad.addColorStop(1, "rgba(180, 60, 95, 0)");
+    } else {
+      grad.addColorStop(0, "rgba(130, 230, 195, 0.32)");
+      grad.addColorStop(0.7, "rgba(95, 190, 155, 0.14)");
+      grad.addColorStop(1, "rgba(95, 190, 155, 0)");
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dashed perimeter & cycle label
+    ctx.strokeStyle = c.danger ? "rgba(255, 130, 145, 0.6)" : "rgba(108, 229, 200, 0.3)";
+    ctx.lineWidth = c.danger ? 2 : 1;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, r * 0.9, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = c.danger ? "#ff9fb0" : "rgba(170, 240, 215, 0.7)";
+    ctx.font = "bold 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(c.danger ? "TOXIC" : "SAFE", c.x, c.y - r * 0.9 - 6);
+    ctx.restore();
+  }
+
   function render(ctx, state) {
-    const { level, player, particles, camX, camY, shakeX, shakeY, time } = state;
+    const { level, player, particles, camX, camY, shakeX, shakeY, contamination = 0, time } = state;
     ctx.clearRect(0, 0, C.VIEW_W, C.VIEW_H);
 
     drawBackground(ctx, level, camX, time);
@@ -737,11 +773,25 @@ window.Game.Renderer = (function () {
     for (const cp of level.checkpoints) drawCheckpoint(ctx, cp, time);
     drawGoalPortal(ctx, level.goal, time);
     for (const s of level.spores) drawSpore(ctx, s, time);
+    for (const sc of level.sporeClouds || []) drawSporeCloud(ctx, sc, time);
     for (const b of level.beetles) drawBeetle(ctx, b, time);
     drawPlayer(ctx, player, time);
     drawParticles(ctx, particles);
 
     ctx.restore();
+
+    // High-contamination warning vignette
+    if (contamination > 40) {
+      const alpha = Math.min(0.42, ((contamination - 40) / 60) * 0.42);
+      const vig = ctx.createRadialGradient(
+        C.VIEW_W / 2, C.VIEW_H / 2, C.VIEW_H * 0.3,
+        C.VIEW_W / 2, C.VIEW_H / 2, C.VIEW_W * 0.65
+      );
+      vig.addColorStop(0, "rgba(226, 90, 115, 0)");
+      vig.addColorStop(1, `rgba(226, 90, 115, ${alpha})`);
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
+    }
   }
 
   return { render };
