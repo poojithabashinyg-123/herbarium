@@ -603,6 +603,10 @@ window.Game = window.Game || {};
   document.getElementById("btnBackToMenu").addEventListener("click", () => {
     State.setMode(MODES.MENU);
   });
+  document.getElementById("btnResetProgress").addEventListener("click", () => {
+    State.resetProgress();
+    buildLevelGrid();
+  });
   document.getElementById("btnResume").addEventListener("click", togglePause);
   document.getElementById("btnPauseRestart").addEventListener("click", () => {
     startLevel(State.get().currentLevelIndex, true);
