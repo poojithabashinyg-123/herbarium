@@ -503,12 +503,28 @@ window.Game.Renderer = (function () {
       ctx.beginPath();
       ctx.arc(x + w / 2, y + h / 2, 30, 0, Math.PI * 2);
       ctx.fill();
+
+      // Energized badge
+      ctx.fillStyle = P.portal;
+      ctx.font = "bold 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("ACTIVE", x + w / 2, y - 10);
     } else if (s.inRange) {
+      // Alignment reticle ring around solenoid
+      ctx.save();
+      ctx.strokeStyle = P.portal;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(x + w / 2, y + h / 2, 32 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
       // Floating [E] interact prompt
       const bob = Math.sin(time * 5) * 3;
       const px = x + w / 2;
-      const py = y - 16 + bob;
-      ctx.fillStyle = "rgba(19, 34, 28, 0.9)";
+      const py = y - 18 + bob;
+      ctx.fillStyle = "rgba(19, 34, 28, 0.92)";
       ctx.strokeStyle = P.brassBright;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -538,7 +554,7 @@ window.Game.Renderer = (function () {
     ctx.fillStyle = l.open ? P.portal : P.brass;
     ctx.fillRect(l.x + 3, l.y + 3, l.w - 6, Math.max(6, drawH - 6));
 
-    // Mechanical lock pin badge
+    // Mechanical lock pin badge + status label
     if (!l.open && drawH > 30) {
       const cy = l.y + drawH / 2;
       ctx.fillStyle = "#2b1c0a";
@@ -549,6 +565,17 @@ window.Game.Renderer = (function () {
       ctx.beginPath();
       ctx.arc(l.x + l.w / 2, cy, 3.5, 0, Math.PI * 2);
       ctx.fill();
+
+      // Alignment chevron on top of locked gate
+      ctx.fillStyle = P.brassBright;
+      ctx.font = "bold 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("LOCKED", l.x + l.w / 2, l.y - 8);
+    } else if (l.open) {
+      ctx.fillStyle = P.portal;
+      ctx.font = "bold 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("OPEN", l.x + l.w / 2, l.y - 8);
     }
   }
 
