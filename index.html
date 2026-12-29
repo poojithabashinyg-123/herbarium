@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Herbarium Solenoid — 2D Platformer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <!-- Top HUD -->
+    <header class="hud" id="hud">
+      <div class="hud-group">
+        <span class="hud-pill" id="hudLevel">LVL 1/6</span>
+        <span class="hud-pill hud-title" id="hudLevelName">Sunlit Conservatory</span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill" id="hudSpores">✦ 0/0</span>
+        <span class="hud-pill" id="hudLives">♥ 3</span>
+        <span class="hud-pill" id="hudTimer">0:00</span>
+        <button class="icon-btn" id="btnMute" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btnRestart" title="Restart Level (R)" aria-label="Restart Level">↺</button>
+        <button class="icon-btn" id="btnPause" title="Pause (P / Esc)" aria-label="Pause">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Herbarium Solenoid game canvas"></canvas>
+
+      <!-- Title / Menu Overlay -->
+      <section class="overlay active" id="overlayMenu">
+        <div class="card">
+          <div class="badge">BOTANICAL × BRASS PLATFORMER</div>
+          <h1 class="title">Herbarium <span>Solenoid</span></h1>
+          <p class="subtitle">Guide your brass-coil sprout across 6 sunlit conservatory levels. Collect luminous spores, ride solenoid lifts, and reach the portal.</p>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnStart">Play Game</button>
+            <button class="btn btn-secondary" id="btnLevelSelect">Select Level</button>
+          </div>
+          <div class="controls-hint">
+            <span><kbd>A</kbd>/<kbd>D</kbd> or <kbd>←</kbd>/<kbd>→</kbd> Move</span>
+            <span><kbd>W</kbd>/<kbd>↑</kbd>/<kbd>Space</kbd> Jump</span>
+            <span><kbd>R</kbd> Restart</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section class="overlay" id="overlayLevels">
+        <div class="card">
+          <h2 class="overlay-title">Select Level</h2>
+          <div class="level-grid" id="levelGrid"></div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="btnBackToMenu">Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay" id="overlayPause">
+        <div class="card">
+          <h2 class="overlay-title">Paused</h2>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnResume">Resume</button>
+            <button class="btn btn-secondary" id="btnPauseRestart">Restart</button>
+            <button class="btn btn-secondary" id="btnPauseLevels">Levels</button>
+            <button class="btn btn-secondary" id="btnPauseMenu">Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section class="overlay" id="overlayComplete">
+        <div class="card">
+          <div class="badge">PORTAL REACHED</div>
+          <h2 class="overlay-title" id="completeTitle">Level Complete!</h2>
+          <p class="stats" id="completeStats"></p>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnNextLevel">Next Level</button>
+            <button class="btn btn-secondary" id="btnCompleteReplay">Replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay" id="overlayGameOver">
+        <div class="card">
+          <div class="badge badge-danger">COIL DEPLETED</div>
+          <h2 class="overlay-title">Try Again</h2>
+          <p class="subtitle">Your sprout ran out of energy in this conservatory chamber.</p>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnRetry">Retry Level</button>
+            <button class="btn btn-secondary" id="btnGameOverMenu">Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section class="overlay" id="overlayVictory">
+        <div class="card">
+          <div class="badge">CONSERVATORY MASTERED</div>
+          <h2 class="overlay-title">You Beat All 6 Levels!</h2>
+          <p class="stats" id="victoryStats"></p>
+          <div class="actions">
+            <button class="btn btn-primary" id="btnPlayAgain">Play Again</button>
+            <button class="btn btn-secondary" id="btnVictoryLevels">Select Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Touch Controls (shown on touch/small screens) -->
+      <div class="touch-controls" id="touchControls">
+        <div class="touch-left">
+          <button class="touch-btn" data-key="left" aria-label="Move Left">◀</button>
+          <button class="touch-btn" data-key="right" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button class="touch-btn touch-jump" data-key="jump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modular Game Scripts (classic order for file:// & http:// compatibility) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>

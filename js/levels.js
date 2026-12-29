@@ -1,0 +1,328 @@
+window.Game = window.Game || {};
+
+window.Game.Levels = (function () {
+  // Helper builders to keep level definitions clean and readable
+  const P = (x, y, w, h, kind = "moss") => ({ x, y, w, h, kind });
+  const MP = (x, y, w, h, dx, dy, speed = 1.0, phase = 0) => ({
+    x, y, w, h, baseX: x, baseY: y, dx, dy, speed, phase, vx: 0, vy: 0,
+  });
+  const SP = (x, y) => ({ x, y, w: 20, h: 20, collected: false, bobOffset: (x + y) * 0.03 });
+  const SPR = (x, y) => ({ x, y, w: 38, h: 16, bounceTimer: 0 });
+  const TH = (x, y, w) => ({ x, y, w, h: 18 }); // thorns
+  const B = (x, y, minX, maxX, speed = 78) => ({
+    x, y, w: 32, h: 22, minX, maxX, dir: 1, speed, alive: true,
+  });
+  const CP = (x, y) => ({ x, y, w: 24, h: 52, active: false });
+
+  const LEVELS = [
+    // =========================================================================
+    // LEVEL 1: Sunlit Conservatory (Gentle intro: jumps, spores, spring, goal)
+    // =========================================================================
+    {
+      name: "Sunlit Conservatory",
+      theme: { skyTop: "#1f3e31", skyBottom: "#4d7c5f", arch: "rgba(242,204,115,0.09)" },
+      width: 1920,
+      height: 620,
+      spawn: { x: 60, y: 420 },
+      goal: { x: 1790, y: 224, w: 46, h: 76 },
+      platforms: [
+        P(0, 480, 420, 140),
+        P(500, 440, 220, 180),
+        P(800, 390, 240, 230),
+        P(1120, 450, 280, 170, "brass"),
+        P(1340, 300, 180, 32),
+        P(1600, 300, 320, 320),
+      ],
+      movingPlatforms: [],
+      spores: [
+        SP(220, 430), SP(280, 430),
+        SP(590, 390), SP(640, 390),
+        SP(900, 340), SP(950, 340),
+        SP(1220, 400),
+        SP(1420, 250),
+        SP(1690, 250),
+      ],
+      springs: [SPR(1260, 434)],
+      thorns: [],
+      beetles: [],
+      checkpoints: [CP(880, 338)],
+    },
+
+    // =========================================================================
+    // LEVEL 2: Copper Trellis (Vertical climb, first beetle, spring chain)
+    // =========================================================================
+    {
+      name: "Copper Trellis",
+      theme: { skyTop: "#20343a", skyBottom: "#4b6f63", arch: "rgba(217,164,65,0.12)" },
+      width: 2040,
+      height: 680,
+      spawn: { x: 60, y: 490 },
+      goal: { x: 1900, y: 184, w: 46, h: 76 },
+      platforms: [
+        P(0, 550, 340, 130),
+        P(420, 510, 300, 170, "brass"),
+        P(800, 450, 180, 30),
+        P(1020, 540, 300, 140),
+        P(1180, 340, 220, 32, "brass"),
+        P(1460, 390, 220, 32),
+        P(1760, 260, 280, 420),
+        // High bonus ledge
+        P(520, 340, 140, 28, "brass"),
+      ],
+      movingPlatforms: [],
+      spores: [
+        SP(200, 500),
+        SP(560, 460), SP(620, 460),
+        SP(580, 290),
+        SP(880, 400),
+        SP(1120, 490),
+        SP(1280, 290),
+        SP(1560, 340),
+        SP(1840, 210),
+      ],
+      springs: [
+        SPR(450, 494),
+        SPR(1140, 524),
+        SPR(1610, 374),
+      ],
+      thorns: [TH(1230, 522, 60)],
+      beetles: [
+        B(530, 488, 490, 680, 82),
+        B(1240, 318, 1190, 1365, 92),
+      ],
+      checkpoints: [CP(1050, 488)],
+    },
+
+    // =========================================================================
+    // LEVEL 3: Glasshouse Gaps (Moving solenoid lifts & timed thorn hops)
+    // =========================================================================
+    {
+      name: "Glasshouse Gaps",
+      theme: { skyTop: "#1a3536", skyBottom: "#3d7a72", arch: "rgba(108,229,200,0.09)" },
+      width: 2200,
+      height: 640,
+      spawn: { x: 60, y: 420 },
+      goal: { x: 2060, y: 244, w: 46, h: 76 },
+      platforms: [
+        P(0, 480, 280, 160),
+        P(620, 440, 220, 200, "brass"),
+        P(1160, 420, 240, 220),
+        P(1740, 320, 460, 320),
+        // High resting ledge
+        P(920, 310, 140, 28),
+      ],
+      movingPlatforms: [
+        MP(340, 460, 110, 22, 120, 0, 1.35, 0),
+        MP(900, 420, 110, 22, 0, -90, 1.15, 0.8),
+        MP(1480, 390, 120, 22, 130, -50, 1.4, 0.3),
+      ],
+      spores: [
+        SP(180, 430),
+        SP(420, 380),
+        SP(720, 390),
+        SP(980, 260),
+        SP(1260, 370),
+        SP(1560, 300),
+        SP(1850, 270), SP(1930, 270),
+      ],
+      springs: [SPR(1330, 404)],
+      thorns: [
+        TH(690, 422, 54),
+        TH(1220, 402, 54),
+      ],
+      beetles: [
+        B(1800, 298, 1760, 2010, 95),
+      ],
+      checkpoints: [CP(1180, 368)],
+    },
+
+    // =========================================================================
+    // LEVEL 4: Fern Canopy (Multi-tier routes, checkpoint, beetle patrol)
+    // =========================================================================
+    {
+      name: "Fern Canopy",
+      theme: { skyTop: "#1a3322", skyBottom: "#467047", arch: "rgba(126,209,136,0.1)" },
+      width: 2360,
+      height: 700,
+      spawn: { x: 60, y: 500 },
+      goal: { x: 2220, y: 204, w: 46, h: 76 },
+      platforms: [
+        P(0, 560, 300, 140),
+        P(380, 500, 180, 30),
+        P(620, 420, 220, 30, "brass"),
+        P(900, 520, 260, 180),
+        P(1220, 450, 220, 32),
+        P(1260, 280, 180, 28, "brass"),
+        P(1540, 360, 220, 32),
+        P(1820, 440, 200, 260),
+        P(2080, 280, 280, 420, "brass"),
+      ],
+      movingPlatforms: [
+        MP(940, 350, 100, 22, 130, 0, 1.5, 0),
+        MP(1680, 260, 96, 22, 0, -70, 1.3, 1.1),
+      ],
+      spores: [
+        SP(200, 510),
+        SP(460, 450),
+        SP(720, 370),
+        SP(1010, 470),
+        SP(1020, 290),
+        SP(1340, 230),
+        SP(1640, 310),
+        SP(1910, 390),
+        SP(2150, 230),
+      ],
+      springs: [
+        SPR(1390, 434),
+        SPR(1950, 424),
+      ],
+      thorns: [
+        TH(690, 402, 50),
+        TH(1580, 342, 54),
+      ],
+      beetles: [
+        B(940, 498, 920, 1120, 88),
+        B(1260, 428, 1230, 1370, 84),
+        B(1840, 418, 1830, 1930, 80),
+      ],
+      checkpoints: [CP(1228, 398)],
+    },
+
+    // =========================================================================
+    // LEVEL 5: Coil Foundry (Faster solenoid lifts, thorn hazards, gauntlets)
+    // =========================================================================
+    {
+      name: "Coil Foundry",
+      theme: { skyTop: "#2f241c", skyBottom: "#6e4e2e", arch: "rgba(242,204,115,0.13)" },
+      width: 2480,
+      height: 680,
+      spawn: { x: 60, y: 470 },
+      goal: { x: 2340, y: 204, w: 46, h: 76 },
+      platforms: [
+        P(0, 530, 260, 150, "brass"),
+        P(540, 470, 260, 210, "brass"),
+        P(1060, 410, 280, 270),
+        P(1640, 470, 240, 210, "brass"),
+        P(1940, 360, 160, 32),
+        P(2180, 280, 300, 400, "brass"),
+        // Mid bonus island
+        P(860, 290, 130, 28, "brass"),
+      ],
+      movingPlatforms: [
+        MP(320, 490, 100, 22, 110, -40, 1.7, 0),
+        MP(840, 440, 100, 22, 100, 0, 1.85, 0.5),
+        MP(1400, 390, 110, 22, 120, -60, 1.85, 1.0),
+      ],
+      spores: [
+        SP(160, 480),
+        SP(400, 390),
+        SP(660, 420),
+        SP(920, 240),
+        SP(1180, 360),
+        SP(1480, 290),
+        SP(1740, 420),
+        SP(2010, 310),
+        SP(2260, 230),
+      ],
+      springs: [
+        SPR(1820, 454),
+        SPR(2040, 344),
+      ],
+      thorns: [
+        TH(620, 452, 60),
+        TH(1140, 392, 64),
+        TH(1700, 452, 54),
+      ],
+      beetles: [
+        B(560, 448, 550, 770, 108),
+        B(1090, 388, 1070, 1300, 112),
+        B(1650, 448, 1645, 1800, 100),
+      ],
+      checkpoints: [CP(1080, 358)],
+    },
+
+    // =========================================================================
+    // LEVEL 6: Solenoid Apex (Grand finale combining all mechanics)
+    // =========================================================================
+    {
+      name: "Solenoid Apex",
+      theme: { skyTop: "#1a2238", skyBottom: "#3b5968", arch: "rgba(242,204,115,0.14)" },
+      width: 2680,
+      height: 720,
+      spawn: { x: 60, y: 540 },
+      goal: { x: 2540, y: 124, w: 46, h: 76 },
+      platforms: [
+        P(0, 600, 260, 120),
+        P(340, 520, 180, 30, "brass"),
+        P(600, 440, 220, 30),
+        P(1080, 480, 260, 240, "brass"),
+        P(1390, 320, 180, 30),
+        P(1840, 390, 220, 30, "brass"),
+        P(2120, 310, 180, 30),
+        P(2380, 200, 300, 520, "brass"),
+      ],
+      movingPlatforms: [
+        MP(860, 440, 100, 22, 110, -60, 1.9, 0),
+        MP(1610, 340, 104, 22, 115, 0, 2.0, 0.7),
+      ],
+      spores: [
+        SP(160, 550),
+        SP(420, 470),
+        SP(700, 390),
+        SP(950, 350),
+        SP(1200, 430),
+        SP(1470, 270),
+        SP(1710, 280),
+        SP(1940, 340),
+        SP(2200, 260),
+        SP(2460, 150),
+      ],
+      springs: [
+        SPR(1280, 464),
+        SPR(2240, 294),
+      ],
+      thorns: [
+        TH(660, 422, 54),
+        TH(1140, 462, 60),
+        TH(1900, 372, 54),
+      ],
+      beetles: [
+        B(610, 418, 605, 780, 105),
+        B(1100, 458, 1090, 1265, 115),
+        B(1850, 368, 1845, 2020, 115),
+      ],
+      checkpoints: [CP(1100, 428), CP(1860, 338)],
+    },
+  ];
+
+  function cloneLevel(index) {
+    const raw = LEVELS[index];
+    return {
+      index,
+      name: raw.name,
+      theme: { ...raw.theme },
+      width: raw.width,
+      height: raw.height,
+      spawn: { ...raw.spawn },
+      goal: { ...raw.goal },
+      platforms: raw.platforms.map((p) => ({ ...p })),
+      movingPlatforms: raw.movingPlatforms.map((p) => ({ ...p })),
+      spores: raw.spores.map((s) => ({ ...s, collected: false })),
+      springs: raw.springs.map((s) => ({ ...s, bounceTimer: 0 })),
+      thorns: raw.thorns.map((t) => ({ ...t })),
+      beetles: raw.beetles.map((b) => ({ ...b, alive: true })),
+      checkpoints: raw.checkpoints.map((c) => ({ ...c, active: false })),
+    };
+  }
+
+  return {
+    count: LEVELS.length,
+    getMeta(index) {
+      return { index, name: LEVELS[index].name };
+    },
+    getAllMeta() {
+      return LEVELS.map((lvl, index) => ({ index, name: lvl.name }));
+    },
+    cloneLevel,
+  };
+})();
