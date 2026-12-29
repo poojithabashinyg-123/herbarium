@@ -20,20 +20,45 @@ window.Game.Renderer = (function () {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, C.VIEW_W, C.VIEW_H);
 
-    // Conservatory glasshouse arches (parallax layer)
+    // Conservatory glasshouse walls & arches (parallax layer)
     ctx.save();
-    ctx.strokeStyle = level.theme.arch;
-    ctx.lineWidth = 3;
     const archSpan = 180;
     const offset = -(camX * 0.2) % archSpan;
     for (let x = offset - archSpan; x < C.VIEW_W + archSpan; x += archSpan) {
-      // Vertical ribs
+      // Tinted glass wall pane
+      const paneGrad = ctx.createLinearGradient(x, 0, x + archSpan, C.VIEW_H);
+      paneGrad.addColorStop(0, "rgba(215, 250, 240, 0.05)");
+      paneGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.015)");
+      paneGrad.addColorStop(1, "rgba(180, 235, 220, 0.04)");
+      ctx.fillStyle = paneGrad;
+      ctx.fillRect(x + 4, 0, archSpan - 8, C.VIEW_H);
+
+      // Diagonal glass specular reflection streak
+      ctx.fillStyle = "rgba(255, 255, 240, 0.035)";
+      ctx.beginPath();
+      ctx.moveTo(x + 28, 0);
+      ctx.lineTo(x + 62, 0);
+      ctx.lineTo(x + 12, 220);
+      ctx.lineTo(x + 4, 180);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mullion bars & arched ribs
+      ctx.strokeStyle = level.theme.arch;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x, C.VIEW_H);
       ctx.stroke();
 
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + archSpan / 2, 170);
+      ctx.lineTo(x + archSpan / 2, C.VIEW_H);
+      ctx.stroke();
+
       // Arch top
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(x + archSpan / 2, 170, archSpan / 2, Math.PI, 0, false);
       ctx.stroke();
@@ -364,6 +389,146 @@ window.Game.Renderer = (function () {
     ctx.globalAlpha = 1;
   }
 
+  function drawVine(ctx, v, time) {
+    ctx.save();
+    ctx.strokeStyle = "#3a7d4a";
+    ctx.lineWidth = 3;
+    const sway = Math.sin(time * 1.4 + v.phase) * 10;
+    ctx.beginPath();
+    ctx.moveTo(v.x, v.y);
+    ctx.quadraticCurveTo(v.x + sway * 0.6, v.y + v.len * 0.5, v.x + sway, v.y + v.len);
+    ctx.stroke();
+
+    // Small leaves along vine
+    ctx.fillStyle = P.mossBright;
+    for (let i = 1; i <= 5; i++) {
+      const t = i / 5.2;
+      const lx = v.x + sway * t * t;
+      const ly = v.y + v.len * t;
+      const dir = i % 2 === 0 ? 1 : -1;
+      ctx.beginPath();
+      ctx.ellipse(lx + dir * 7, ly, 7, 3.5, dir * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawFlower(ctx, f, time) {
+    const sway = Math.sin(time * 2.1 + f.phase) * 3;
+    const stemH = 18 * f.size;
+    const fx = f.x + sway;
+    const fy = f.y - stemH;
+
+    // Stem
+    ctx.strokeStyle = "#3f8c4f";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(f.x, f.y);
+    ctx.quadraticCurveTo(f.x + sway * 0.4, f.y - stemH * 0.5, fx, fy);
+    ctx.stroke();
+
+    // Petals
+    ctx.fillStyle = f.color;
+    const petalR = 4.2 * f.size;
+    for (let i = 0; i < 5; i++) {
+      const a = (i * Math.PI * 2) / 5 + Math.sin(time * 1.2 + f.phase) * 0.1;
+      ctx.beginPath();
+      ctx.arc(fx + Math.cos(a) * (petalR + 1), fy + Math.sin(a) * (petalR + 1), petalR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Center pollen core
+    ctx.fillStyle = "#fff3a1";
+    ctx.beginPath();
+    ctx.arc(fx, fy, 3.2 * f.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawConduits(ctx, level, time) {
+    for (const sol of level.solenoids) {
+      const lock = level.pinLocks.find((l) => l.id === sol.id);
+      if (!lock) continue;
+      ctx.save();
+      const sx = sol.x + sol.w / 2;
+      const sy = sol.y + sol.h - 6;
+      const lx = lock.x + lock.w / 2;
+      const ly = lock.y + lock.h - 10;
+
+      ctx.strokeStyle = sol.active ? P.portal : "rgba(217, 164, 65, 0.35)";
+      ctx.lineWidth = sol.active ? 3.5 : 2.5;
+      if (sol.active) {
+        ctx.shadowColor = P.portal;
+        ctx.shadowBlur = 6 + Math.sin(time * 8) * 3;
+      }
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = sol.active ? -time * 40 : 0;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, Math.max(sy, ly) + 18);
+      ctx.lineTo(lx, Math.max(sy, ly) + 18);
+      ctx.lineTo(lx, ly);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSolenoid(ctx, s, time) {
+    const { x, y, w, h, active } = s;
+    // Brass pedestal base
+    ctx.fillStyle = P.brassDark;
+    ctx.fillRect(x, y + h - 10, w, 10);
+    ctx.fillStyle = P.brass;
+    ctx.fillRect(x + 4, y + 12, w - 8, h - 22);
+
+    // Copper coil windings
+    ctx.fillStyle = active ? P.portal : "#c96f3a";
+    for (let cy = y + 16; cy < y + h - 12; cy += 6) {
+      ctx.fillRect(x + 7, cy, w - 14, 3);
+    }
+
+    // Animated plunger pin on top
+    const pinOffset = active ? 8 : 0;
+    ctx.fillStyle = active ? P.portal : P.brassBright;
+    ctx.fillRect(x + w / 2 - 6, y + pinOffset, 12, 14 - pinOffset * 0.4);
+
+    // Glowing halo when energized
+    if (active) {
+      const pulse = 0.25 + Math.sin(time * 6) * 0.1;
+      ctx.fillStyle = `rgba(108, 229, 200, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(x + w / 2, y + h / 2, 30, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawPinLock(ctx, l) {
+    const slide = l.openProgress * (l.h - 14);
+    const drawH = Math.max(12, l.h - slide);
+
+    // Frame guide rails
+    ctx.strokeStyle = P.brassDark;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(l.x - 2, l.y - 2, l.w + 4, l.h + 4);
+
+    // Gate body
+    ctx.fillStyle = l.open ? "rgba(79, 155, 94, 0.55)" : "#5c421d";
+    ctx.fillRect(l.x, l.y, l.w, drawH);
+    ctx.fillStyle = l.open ? P.portal : P.brass;
+    ctx.fillRect(l.x + 3, l.y + 3, l.w - 6, Math.max(6, drawH - 6));
+
+    // Mechanical lock pin badge
+    if (!l.open && drawH > 30) {
+      const cy = l.y + drawH / 2;
+      ctx.fillStyle = "#2b1c0a";
+      ctx.beginPath();
+      ctx.arc(l.x + l.w / 2, cy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = P.dangerBright;
+      ctx.beginPath();
+      ctx.arc(l.x + l.w / 2, cy, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
   function render(ctx, state) {
     const { level, player, particles, camX, camY, shakeX, shakeY, time } = state;
     ctx.clearRect(0, 0, C.VIEW_W, C.VIEW_H);
@@ -373,10 +538,20 @@ window.Game.Renderer = (function () {
     ctx.save();
     ctx.translate(-Math.round(camX + shakeX), -Math.round(camY + shakeY));
 
+    // Hanging conservatory vines
+    for (const v of level.vines || []) drawVine(ctx, v, time);
+
+    // Conduit wires linking solenoids to pin-locks
+    drawConduits(ctx, level, time);
+
+    // Platforms & blooming flowers
     for (const plat of level.platforms) drawPlatform(ctx, plat);
+    for (const f of level.flowers || []) drawFlower(ctx, f, time);
     for (const mp of level.movingPlatforms) drawMovingPlatform(ctx, mp, time);
     for (const th of level.thorns) drawThorns(ctx, th);
     for (const sp of level.springs) drawSpring(ctx, sp);
+    for (const sol of level.solenoids || []) drawSolenoid(ctx, sol, time);
+    for (const lock of level.pinLocks || []) drawPinLock(ctx, lock);
     for (const cp of level.checkpoints) drawCheckpoint(ctx, cp, time);
     drawGoalPortal(ctx, level.goal, time);
     for (const s of level.spores) drawSpore(ctx, s, time);

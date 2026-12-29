@@ -13,6 +13,30 @@ window.Game.Levels = (function () {
     x, y, w: 32, h: 22, minX, maxX, dir: 1, speed, alive: true,
   });
   const CP = (x, y) => ({ x, y, w: 24, h: 52, active: false });
+  const SOL = (x, y, id) => ({ x, y, w: 40, h: 48, id, active: false, pulse: 0 });
+  const LOCK = (x, y, w, h, id) => ({ x, y, w, h, id, open: false, openProgress: 0 });
+  const FL = (x, y, color = "#ff8fa3", size = 1) => ({ x, y, color, size, phase: (x * 0.05) });
+  const VN = (x, y, len) => ({ x, y, len, phase: (x * 0.03) });
+
+  function autoDecorate(level) {
+    // Generate hanging vines along the glass conservatory ceiling
+    const vines = [];
+    for (let x = 90; x < level.width - 60; x += 155 + (x % 60)) {
+      vines.push(VN(x, 0, 75 + (x % 95)));
+    }
+    // Generate blooming flowers along moss platforms
+    const flowerColors = ["#ff8fa3", "#ffd166", "#c792ea", "#7ce8ff", "#ffaa78"];
+    const flowers = [];
+    level.platforms.forEach((p, idx) => {
+      if (p.kind !== "moss" || p.w < 120) return;
+      const step = 76;
+      for (let fx = p.x + 28; fx < p.x + p.w - 28; fx += step) {
+        const color = flowerColors[(Math.floor(fx) + idx) % flowerColors.length];
+        flowers.push(FL(fx, p.y, color, 0.9 + ((fx % 3) * 0.12)));
+      }
+    });
+    return { vines, flowers };
+  }
 
   const LEVELS = [
     // =========================================================================
@@ -46,6 +70,8 @@ window.Game.Levels = (function () {
       thorns: [],
       beetles: [],
       checkpoints: [CP(880, 338)],
+      solenoids: [SOL(1160, 402, "s1")],
+      pinLocks: [LOCK(1620, 160, 26, 140, "s1")],
     },
 
     // =========================================================================
@@ -91,6 +117,8 @@ window.Game.Levels = (function () {
         B(1240, 318, 1190, 1365, 92),
       ],
       checkpoints: [CP(1050, 488)],
+      solenoids: [SOL(540, 292, "s2")],
+      pinLocks: [LOCK(1785, 120, 26, 140, "s2")],
     },
 
     // =========================================================================
@@ -134,6 +162,8 @@ window.Game.Levels = (function () {
         B(1800, 298, 1760, 2010, 95),
       ],
       checkpoints: [CP(1180, 368)],
+      solenoids: [SOL(950, 262, "s3")],
+      pinLocks: [LOCK(1990, 180, 26, 140, "s3")],
     },
 
     // =========================================================================
@@ -186,6 +216,8 @@ window.Game.Levels = (function () {
         B(1840, 418, 1830, 1930, 80),
       ],
       checkpoints: [CP(1228, 398)],
+      solenoids: [SOL(1310, 232, "s4")],
+      pinLocks: [LOCK(2140, 140, 26, 140, "s4")],
     },
 
     // =========================================================================
@@ -239,6 +271,8 @@ window.Game.Levels = (function () {
         B(1650, 448, 1645, 1800, 100),
       ],
       checkpoints: [CP(1080, 358)],
+      solenoids: [SOL(890, 242, "s5")],
+      pinLocks: [LOCK(2260, 140, 26, 140, "s5")],
     },
 
     // =========================================================================
@@ -292,11 +326,14 @@ window.Game.Levels = (function () {
         B(1850, 368, 1845, 2020, 115),
       ],
       checkpoints: [CP(1100, 428), CP(1860, 338)],
+      solenoids: [SOL(1450, 272, "s6")],
+      pinLocks: [LOCK(2455, 60, 26, 140, "s6")],
     },
   ];
 
   function cloneLevel(index) {
     const raw = LEVELS[index];
+    const deco = autoDecorate(raw);
     return {
       index,
       name: raw.name,
@@ -312,6 +349,10 @@ window.Game.Levels = (function () {
       thorns: raw.thorns.map((t) => ({ ...t })),
       beetles: raw.beetles.map((b) => ({ ...b, alive: true })),
       checkpoints: raw.checkpoints.map((c) => ({ ...c, active: false })),
+      solenoids: (raw.solenoids || []).map((s) => ({ ...s, active: false, pulse: 0 })),
+      pinLocks: (raw.pinLocks || []).map((l) => ({ ...l, open: false, openProgress: 0 })),
+      vines: deco.vines,
+      flowers: deco.flowers,
     };
   }
 

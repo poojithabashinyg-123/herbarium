@@ -11,6 +11,21 @@ window.Game = window.Game || {};
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
+  // Responsive DPR-aware canvas scaling
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const targetW = Math.max(1, Math.round(rect.width * dpr));
+    const targetH = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    ctx.setTransform(canvas.width / C.VIEW_W, 0, 0, canvas.height / C.VIEW_H, 0, 0);
+  }
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+
   // HUD elements
   const hudLevel = document.getElementById("hudLevel");
   const hudLevelName = document.getElementById("hudLevelName");
@@ -182,7 +197,8 @@ window.Game = window.Game || {};
   }
 
   function getSolids() {
-    return level.platforms.concat(level.movingPlatforms);
+    const activeLocks = (level.pinLocks || []).filter((l) => !l.open);
+    return level.platforms.concat(level.movingPlatforms, activeLocks);
   }
 
   function updatePlayer(dt) {
@@ -321,6 +337,29 @@ window.Game = window.Game || {};
         sp.bounceTimer = 0.25;
         Audio.spring();
         Entities.spawnBurst(particles, sp.x + sp.w / 2, sp.y, C.PALETTE.portal, 8, 130);
+      }
+    }
+
+    // Solenoid machines & pin-locks
+    for (const sol of level.solenoids || []) {
+      if (!sol.active && Entities.aabbOverlap(player, sol)) {
+        sol.active = true;
+        Audio.solenoid();
+        triggerShake(4, 0.16);
+        Entities.spawnBurst(particles, sol.x + sol.w / 2, sol.y + sol.h / 2, C.PALETTE.portal, 14, 150);
+        for (const lock of level.pinLocks || []) {
+          if (lock.id === sol.id && !lock.open) {
+            lock.open = true;
+            Audio.unlock();
+            Entities.spawnBurst(particles, lock.x + lock.w / 2, lock.y + lock.h / 2, C.PALETTE.brassBright, 12, 130);
+          }
+        }
+      }
+    }
+
+    for (const lock of level.pinLocks || []) {
+      if (lock.open && lock.openProgress < 1) {
+        lock.openProgress = Math.min(1, lock.openProgress + dt * 2.2);
       }
     }
 

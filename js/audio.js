@@ -69,6 +69,14 @@ window.Game.Audio = (function () {
     stomp() {
       tone(340, 110, 0.12, "square", 0.09);
     },
+    solenoid() {
+      tone(180, 420, 0.14, "sawtooth", 0.08);
+      tone(520, 680, 0.16, "triangle", 0.09, 0.06);
+    },
+    unlock() {
+      tone(392, 587, 0.12, "triangle", 0.11);
+      tone(587, 880, 0.2, "sine", 0.12, 0.08);
+    },
     levelComplete() {
       tone(523, 523, 0.14, "triangle", 0.12, 0);
       tone(659, 659, 0.14, "triangle", 0.12, 0.11);
