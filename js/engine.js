@@ -210,7 +210,8 @@ window.Game = window.Game || {};
 
   function getSolids() {
     const activeLocks = (level.pinLocks || []).filter((l) => !l.open);
-    return level.platforms.concat(level.movingPlatforms, activeLocks);
+    const intactTiles = (level.unstableTiles || []).filter((t) => t.state !== "collapsed");
+    return level.platforms.concat(level.movingPlatforms, activeLocks, intactTiles);
   }
 
   function updatePlayer(dt) {
@@ -300,6 +301,10 @@ window.Game = window.Game || {};
           player.vy = 0;
           player.grounded = true;
           if (s.baseX !== undefined) player.ridingPlatform = s;
+          if (s.state === "intact") {
+            s.state = "shaking";
+            s.timer = 2.0;
+          }
         } else {
           player.y = s.y + s.h;
           player.vy = 0;
@@ -470,6 +475,28 @@ window.Game = window.Game || {};
     camY += (clampedY - camY) * Math.min(1, dt * 6);
   }
 
+  function updateUnstableTiles(dt) {
+    for (const t of level.unstableTiles || []) {
+      if (t.state === "shaking") {
+        t.timer -= dt;
+        if (t.timer <= 0) {
+          t.state = "collapsed";
+          t.timer = 0;
+          t.respawnTimer = 4.0;
+          Audio.stomp();
+          triggerShake(3, 0.12);
+          Entities.spawnBurst(particles, t.x + t.w / 2, t.y + t.h / 2, "#d4a772", 14, 150);
+        }
+      } else if (t.state === "collapsed") {
+        t.respawnTimer -= dt;
+        if (t.respawnTimer <= 0) {
+          t.state = "intact";
+          t.timer = 2.0;
+        }
+      }
+    }
+  }
+
   function step(dt) {
     worldTime += dt;
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
@@ -478,6 +505,7 @@ window.Game = window.Game || {};
 
     State.tickLevelTime(dt);
     updateMovingPlatforms(dt);
+    updateUnstableTiles(dt);
     updatePlayer(dt);
     updateWorldInteractions(dt);
     updateParticles(dt);

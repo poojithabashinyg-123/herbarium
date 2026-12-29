@@ -651,6 +651,65 @@ window.Game.Renderer = (function () {
     ctx.fillText(l.open ? "OPEN" : "LOCKED", cx, l.y - 16);
   }
 
+  function drawUnstableTile(ctx, t, time) {
+    if (t.state === "collapsed") {
+      // Faint ghost outline showing where it will respawn
+      ctx.save();
+      ctx.strokeStyle = "rgba(212, 167, 114, 0.25)";
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(t.x + 1, t.y + 1, t.w - 2, t.h - 2);
+      ctx.restore();
+      return;
+    }
+
+    const shaking = t.state === "shaking";
+    const progress = shaking ? 1 - Math.max(0, t.timer / 2.0) : 0;
+    const jitter = shaking ? (1 + progress * 3.2) : 0;
+    const ox = shaking ? Math.sin(time * 55) * jitter : 0;
+    const oy = shaking ? Math.cos(time * 48) * (jitter * 0.5) : 0;
+
+    ctx.save();
+    ctx.translate(ox, oy);
+
+    // Cracked terracotta/sandstone slab
+    ctx.fillStyle = shaking ? "#9e6240" : "#7d583c";
+    ctx.fillRect(t.x, t.y, t.w, t.h);
+    ctx.fillStyle = shaking ? "#e09a67" : "#b88a63";
+    ctx.fillRect(t.x, t.y, t.w, 6);
+
+    // Progressive fracture cracks
+    ctx.strokeStyle = "#2b1910";
+    ctx.lineWidth = shaking ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(t.x + t.w * 0.28, t.y);
+    ctx.lineTo(t.x + t.w * 0.34, t.y + t.h * 0.55);
+    if (progress > 0.25) ctx.lineTo(t.x + t.w * 0.25, t.y + t.h);
+    ctx.moveTo(t.x + t.w * 0.72, t.y);
+    ctx.lineTo(t.x + t.w * 0.66, t.y + t.h * 0.5);
+    if (progress > 0.5) ctx.lineTo(t.x + t.w * 0.78, t.y + t.h);
+    if (progress > 0.75) {
+      ctx.moveTo(t.x + t.w * 0.5, t.y);
+      ctx.lineTo(t.x + t.w * 0.48, t.y + t.h);
+    }
+    ctx.stroke();
+
+    // Countdown bar & numeric timer when shaking
+    if (shaking) {
+      const barW = t.w - 8;
+      ctx.fillStyle = "rgba(20, 12, 8, 0.7)";
+      ctx.fillRect(t.x + 4, t.y + t.h - 7, barW, 4);
+      ctx.fillStyle = t.timer < 0.6 ? P.dangerBright : "#ffe066";
+      ctx.fillRect(t.x + 4, t.y + t.h - 7, barW * Math.max(0, t.timer / 2.0), 4);
+
+      ctx.fillStyle = t.timer < 0.6 ? P.dangerBright : "#fff5b8";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.max(0, t.timer).toFixed(1)}s`, t.x + t.w / 2, t.y - 6);
+    }
+
+    ctx.restore();
+  }
+
   function render(ctx, state) {
     const { level, player, particles, camX, camY, shakeX, shakeY, time } = state;
     ctx.clearRect(0, 0, C.VIEW_W, C.VIEW_H);
@@ -670,6 +729,7 @@ window.Game.Renderer = (function () {
     for (const plat of level.platforms) drawPlatform(ctx, plat);
     for (const f of level.flowers || []) drawFlower(ctx, f, time);
     for (const mp of level.movingPlatforms) drawMovingPlatform(ctx, mp, time);
+    for (const ut of level.unstableTiles || []) drawUnstableTile(ctx, ut, time);
     for (const th of level.thorns) drawThorns(ctx, th);
     for (const sp of level.springs) drawSpring(ctx, sp);
     for (const sol of level.solenoids || []) drawSolenoid(ctx, sol, time);
