@@ -6,6 +6,8 @@ window.Game = window.Game || {};
   const Input = window.Game.Input;
   const Entities = window.Game.Entities;
   const Levels = window.Game.Levels;
+  const State = window.Game.State;
+  const MODES = State.MODES;
   const Renderer = window.Game.Renderer;
 
   const canvas = document.getElementById("gameCanvas");
@@ -38,6 +40,7 @@ window.Game = window.Game || {};
 
   // Overlays
   const overlays = {
+    loading: document.getElementById("overlayLoading"),
     menu: document.getElementById("overlayMenu"),
     levels: document.getElementById("overlayLevels"),
     paused: document.getElementById("overlayPause"),
@@ -46,26 +49,18 @@ window.Game = window.Game || {};
     victory: document.getElementById("overlayVictory"),
   };
 
+  const loadingText = document.getElementById("loadingText");
+  const loadingFill = document.getElementById("loadingFill");
   const levelGrid = document.getElementById("levelGrid");
   const completeTitle = document.getElementById("completeTitle");
   const completeStats = document.getElementById("completeStats");
   const victoryStats = document.getElementById("victoryStats");
 
-  // Save data
-  let unlockedLevel = loadUnlocked();
-
-  // Game state
-  let mode = "menu";
-  let currentLevelIndex = 0;
+  // Runtime world state
   let level = Levels.cloneLevel(0);
   let player = Entities.createPlayer(level.spawn.x, level.spawn.y);
   let spawnPoint = { ...level.spawn };
   let particles = [];
-  let lives = C.MAX_LIVES;
-  let sporesCollected = 0;
-  let levelTime = 0;
-  let totalTime = 0;
-  let totalSporesRun = 0;
   let worldTime = 0;
   let camX = 0;
   let camY = 0;
@@ -74,27 +69,11 @@ window.Game = window.Game || {};
   let accumulator = 0;
   let lastFrame = performance.now();
 
-  function loadUnlocked() {
-    try {
-      const raw = localStorage.getItem(C.STORAGE_KEY);
-      if (!raw) return 0;
-      const parsed = JSON.parse(raw);
-      return Math.min(Levels.count - 1, Math.max(0, parsed.unlocked || 0));
-    } catch {
-      return 0;
-    }
-  }
-
-  function saveUnlocked(index) {
-    if (index > unlockedLevel) {
-      unlockedLevel = Math.min(Levels.count - 1, index);
-      try {
-        localStorage.setItem(C.STORAGE_KEY, JSON.stringify({ unlocked: unlockedLevel }));
-      } catch {
-        // ignore storage errors
-      }
-    }
-  }
+  // Keep overlays in sync with centralized state manager
+  State.subscribe((st) => {
+    setOverlay(st.mode);
+    updateHUD();
+  });
 
   function setOverlay(name) {
     Object.values(overlays).forEach((el) => el.classList.remove("active"));
@@ -104,10 +83,13 @@ window.Game = window.Game || {};
   function buildLevelGrid() {
     levelGrid.innerHTML = "";
     Levels.getAllMeta().forEach((meta) => {
+      const prog = State.getLevelProgress(meta.index);
       const btn = document.createElement("button");
       btn.className = "level-tile";
-      btn.disabled = meta.index > unlockedLevel;
-      btn.innerHTML = `<span class="level-num">${meta.index + 1}</span><span class="level-name">${meta.name}</span>`;
+      btn.disabled = !State.isLevelUnlocked(meta.index);
+      const badge = prog && prog.completed ? " ✓" : "";
+      const best = prog && prog.bestTime !== null ? ` • ${formatTime(prog.bestTime)}` : "";
+      btn.innerHTML = `<span class="level-num">${meta.index + 1}${badge}</span><span class="level-name">${meta.name}${best}</span>`;
       btn.addEventListener("click", () => {
         Audio.unlock();
         startLevel(meta.index, false);
@@ -124,11 +106,12 @@ window.Game = window.Game || {};
   }
 
   function updateHUD() {
+    const st = State.get();
     hudLevel.textContent = `LVL ${level.index + 1}/${Levels.count}`;
     hudLevelName.textContent = level.name;
-    hudSpores.textContent = `✦ ${sporesCollected}/${level.spores.length}`;
-    hudLives.textContent = `♥ ${lives}`;
-    hudTimer.textContent = formatTime(levelTime);
+    hudSpores.textContent = `✦ ${st.sporesCollected}/${level.spores.length}`;
+    hudLives.textContent = `♥ ${st.lives}`;
+    hudTimer.textContent = formatTime(st.levelTime);
     btnMute.textContent = Audio.isMuted() ? "🔇" : "🔊";
   }
 
@@ -138,22 +121,14 @@ window.Game = window.Game || {};
   }
 
   function startLevel(index, keepRunTotals = false) {
-    currentLevelIndex = index;
     level = Levels.cloneLevel(index);
     spawnPoint = { ...level.spawn };
     player = Entities.createPlayer(spawnPoint.x, spawnPoint.y);
     particles = [];
-    lives = C.MAX_LIVES;
-    sporesCollected = 0;
-    levelTime = 0;
-    if (!keepRunTotals) {
-      totalTime = 0;
-      totalSporesRun = 0;
-    }
     camX = 0;
     camY = Math.max(0, level.height - C.VIEW_H);
     Input.clearEdges();
-    mode = "playing";
+    State.startLevel(index, keepRunTotals);
     setOverlay(null);
     updateHUD();
   }
@@ -170,15 +145,12 @@ window.Game = window.Game || {};
   }
 
   function hurtPlayer() {
-    if (player.invulnTimer > 0 || mode !== "playing") return;
-    lives -= 1;
+    if (player.invulnTimer > 0 || !State.isMode(MODES.PLAYING)) return;
     Audio.hurt();
     triggerShake(7, 0.22);
     Entities.spawnBurst(particles, player.x + player.w / 2, player.y + player.h / 2, C.PALETTE.dangerBright, 14, 170);
-    if (lives <= 0) {
-      mode = "gameOver";
-      setOverlay("gameOver");
-    } else {
+    const isGameOver = State.loseLife();
+    if (!isGameOver) {
       respawnAtCheckpoint();
     }
     updateHUD();
@@ -318,7 +290,7 @@ window.Game = window.Game || {};
     for (const s of level.spores) {
       if (!s.collected && Entities.aabbOverlap(player, s)) {
         s.collected = true;
-        sporesCollected += 1;
+        State.addSpore();
         Audio.spore();
         Entities.spawnBurst(particles, s.x + s.w / 2, s.y + s.h / 2, C.PALETTE.spore, 10, 130);
         updateHUD();
@@ -408,21 +380,17 @@ window.Game = window.Game || {};
 
     // Goal Portal
     if (Entities.aabbOverlap(player, level.goal)) {
-      totalTime += levelTime;
-      totalSporesRun += sporesCollected;
-      if (currentLevelIndex + 1 >= Levels.count) {
+      const st = State.get();
+      const spores = st.sporesCollected;
+      const time = st.levelTime;
+      const isVictory = State.recordLevelComplete(st.currentLevelIndex, time, spores);
+      if (isVictory) {
         Audio.victory();
-        saveUnlocked(Levels.count - 1);
-        victoryStats.textContent = `Total Time: ${formatTime(totalTime)} • Spores Collected: ${totalSporesRun}`;
-        mode = "victory";
-        setOverlay("victory");
+        victoryStats.textContent = `Total Time: ${formatTime(st.totalTime)} • Spores Collected: ${st.totalSporesRun}`;
       } else {
         Audio.levelComplete();
-        saveUnlocked(currentLevelIndex + 1);
         completeTitle.textContent = `${level.name} Cleared!`;
-        completeStats.textContent = `Spores: ${sporesCollected}/${level.spores.length} • Time: ${formatTime(levelTime)}`;
-        mode = "levelComplete";
-        setOverlay("levelComplete");
+        completeStats.textContent = `Spores: ${spores}/${level.spores.length} • Time: ${formatTime(time)}`;
       }
     }
   }
@@ -457,15 +425,15 @@ window.Game = window.Game || {};
     worldTime += dt;
     if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-    if (mode !== "playing") return;
+    if (!State.isMode(MODES.PLAYING)) return;
 
-    levelTime += dt;
+    State.tickLevelTime(dt);
     updateMovingPlatforms(dt);
     updatePlayer(dt);
     updateWorldInteractions(dt);
     updateParticles(dt);
     updateCamera(dt);
-    hudTimer.textContent = formatTime(levelTime);
+    hudTimer.textContent = formatTime(State.get().levelTime);
   }
 
   function frame(now) {
@@ -496,12 +464,10 @@ window.Game = window.Game || {};
   }
 
   function togglePause() {
-    if (mode === "playing") {
-      mode = "paused";
-      setOverlay("paused");
-    } else if (mode === "paused") {
-      mode = "playing";
-      setOverlay(null);
+    if (State.isMode(MODES.PLAYING)) {
+      State.setMode(MODES.PAUSED);
+    } else if (State.isMode(MODES.PAUSED)) {
+      State.setMode(MODES.PLAYING);
       Input.clearEdges();
     }
   }
@@ -518,61 +484,84 @@ window.Game = window.Game || {};
   });
   document.getElementById("btnLevelSelect").addEventListener("click", () => {
     buildLevelGrid();
-    mode = "levels";
-    setOverlay("levels");
+    State.setMode(MODES.LEVELS);
   });
   document.getElementById("btnBackToMenu").addEventListener("click", () => {
-    mode = "menu";
-    setOverlay("menu");
+    State.setMode(MODES.MENU);
   });
   document.getElementById("btnResume").addEventListener("click", togglePause);
-  document.getElementById("btnPauseRestart").addEventListener("click", () => startLevel(currentLevelIndex, true));
+  document.getElementById("btnPauseRestart").addEventListener("click", () => {
+    startLevel(State.get().currentLevelIndex, true);
+  });
   document.getElementById("btnPauseLevels").addEventListener("click", () => {
     buildLevelGrid();
-    mode = "levels";
-    setOverlay("levels");
+    State.setMode(MODES.LEVELS);
   });
   document.getElementById("btnPauseMenu").addEventListener("click", () => {
-    mode = "menu";
-    setOverlay("menu");
+    State.setMode(MODES.MENU);
   });
   document.getElementById("btnNextLevel").addEventListener("click", () => {
-    startLevel(currentLevelIndex + 1, true);
+    startLevel(State.get().currentLevelIndex + 1, true);
   });
   document.getElementById("btnCompleteReplay").addEventListener("click", () => {
-    startLevel(currentLevelIndex, false);
+    startLevel(State.get().currentLevelIndex, false);
   });
   document.getElementById("btnRetry").addEventListener("click", () => {
-    startLevel(currentLevelIndex, true);
+    startLevel(State.get().currentLevelIndex, true);
   });
   document.getElementById("btnGameOverMenu").addEventListener("click", () => {
-    mode = "menu";
-    setOverlay("menu");
+    State.setMode(MODES.MENU);
   });
   document.getElementById("btnPlayAgain").addEventListener("click", () => {
     startLevel(0, false);
   });
   document.getElementById("btnVictoryLevels").addEventListener("click", () => {
     buildLevelGrid();
-    mode = "levels";
-    setOverlay("levels");
+    State.setMode(MODES.LEVELS);
   });
 
   btnMute.addEventListener("click", toggleMute);
   btnRestart.addEventListener("click", () => {
-    if (mode === "playing" || mode === "paused") startLevel(currentLevelIndex, true);
+    if (State.isMode(MODES.PLAYING) || State.isMode(MODES.PAUSED)) {
+      startLevel(State.get().currentLevelIndex, true);
+    }
   });
   btnPause.addEventListener("click", togglePause);
 
   Input.onAction("pause", togglePause);
   Input.onAction("restart", () => {
-    if (mode === "playing" || mode === "paused" || mode === "gameOver") {
-      startLevel(currentLevelIndex, true);
+    if (State.isMode(MODES.PLAYING) || State.isMode(MODES.PAUSED) || State.isMode(MODES.GAME_OVER)) {
+      startLevel(State.get().currentLevelIndex, true);
     }
   });
   Input.onAction("mute", toggleMute);
 
-  // Initial HUD & render loop
+  // Brief staged loading sequence before entering menu
+  function runLoadingSequence() {
+    const steps = [
+      { pct: 30, text: "Polishing conservatory glass..." },
+      { pct: 65, text: "Calibrating solenoid coils..." },
+      { pct: 100, text: "Ready!" },
+    ];
+    let i = 0;
+    const tick = () => {
+      const s = steps[i++];
+      if (loadingFill) loadingFill.style.width = `${s.pct}%`;
+      if (loadingText) loadingText.textContent = s.text;
+      if (i < steps.length) {
+        setTimeout(tick, 220);
+      } else {
+        setTimeout(() => {
+          buildLevelGrid();
+          State.setMode(MODES.MENU);
+        }, 200);
+      }
+    };
+    tick();
+  }
+
+  // Initial HUD, loading sequence & render loop
   updateHUD();
   requestAnimationFrame(frame);
+  runLoadingSequence();
 })();

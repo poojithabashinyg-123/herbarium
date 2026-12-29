@@ -28,8 +28,20 @@
     <main class="stage">
       <canvas id="gameCanvas" width="960" height="540" aria-label="Herbarium Solenoid game canvas"></canvas>
 
+      <!-- Loading Overlay -->
+      <section class="overlay active" id="overlayLoading">
+        <div class="card">
+          <div class="badge">INITIALIZING CONSERVATORY</div>
+          <h1 class="title">Herbarium <span>Solenoid</span></h1>
+          <p class="subtitle" id="loadingText">Warming up brass coils...</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="loadingFill"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- Title / Menu Overlay -->
-      <section class="overlay active" id="overlayMenu">
+      <section class="overlay" id="overlayMenu">
         <div class="card">
           <div class="badge">BOTANICAL × BRASS PLATFORMER</div>
           <h1 class="title">Herbarium <span>Solenoid</span></h1>
@@ -129,6 +141,7 @@
   <script src="js/input.js"></script>
   <script src="js/entities.js"></script>
   <script src="js/levels.js"></script>
+  <script src="js/state.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/engine.js"></script>
 </body>
