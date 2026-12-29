@@ -110,9 +110,9 @@ window.Game.State = (function () {
       return state.levels[index];
     },
 
-    startLevel(index, keepRunTotals = false) {
+    startLevel(index, keepRunTotals = false, startingLives = C.MAX_LIVES) {
       state.currentLevelIndex = Math.max(0, Math.min(LEVEL_COUNT - 1, index));
-      state.lives = C.MAX_LIVES;
+      state.lives = startingLives;
       state.sporesCollected = 0;
       state.levelTime = 0;
       if (!keepRunTotals) {

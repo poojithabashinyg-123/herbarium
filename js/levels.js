@@ -40,8 +40,8 @@ window.Game.Levels = (function () {
     { total: 2, period: 1.50, window: 0.40 }, // Level 2
     { total: 2, period: 1.38, window: 0.36 }, // Level 3
     { total: 2, period: 1.28, window: 0.34 }, // Level 4
-    { total: 2, period: 1.35, window: 0.38 }, // Level 5 (easier)
-    { total: 2, period: 1.30, window: 0.36 }, // Level 6 (easier)
+    { total: 1, period: 1.70, window: 0.48 }, // Level 5 (beginner-friendly)
+    { total: 2, period: 1.65, window: 0.46 }, // Level 6 (beginner-friendly)
   ];
 
   // Reusable level layout building blocks
@@ -333,38 +333,38 @@ window.Game.Levels = (function () {
     },
 
     // =========================================================================
-    // LEVEL 5: Rhythm Flower Lab (Fast pulses, dual solenoids, crumbling tiles)
+    // LEVEL 5: Rhythm Flower Lab (Beginner-friendly, wide platforms & safe zones)
     // =========================================================================
     {
       name: "Rhythm Flower Lab",
+      startingLives: 8,
       theme: { skyTop: "#2f241c", skyBottom: "#6e4e2e", arch: "rgba(242,204,115,0.13)" },
       width: 2560,
       height: 680,
       spawn: { x: 60, y: 470 },
       goal: { x: 2420, y: 204, w: 46, h: 76 },
+      signs: [
+        { x: 680, y: 415, text: "SAFE ZONE" },
+        { x: 1760, y: 415, text: "SAFE ZONE" },
+      ],
       platforms: [
-        P(0, 530, 260, 150, "brass"),
-        P(540, 470, 260, 210, "brass"),
-        P(860, 290, 150, 28, "brass"),
-        P(1060, 410, 280, 270),
-        P(1640, 470, 240, 210, "brass"),
-        P(1940, 360, 160, 32),
+        P(0, 530, 340, 150, "brass"),
+        P(500, 470, 340, 210, "brass"),
+        P(860, 290, 220, 28, "brass"),
+        P(1020, 410, 360, 270),
+        P(1600, 470, 320, 210, "brass"),
+        P(1940, 360, 220, 32),
         P(2180, 280, 380, 400, "brass"),
       ],
       movingPlatforms: [
-        MP(320, 490, 100, 22, 110, -40, 1.2, 0),
-        MP(840, 440, 100, 22, 100, 0, 1.3, 0.5),
-        MP(1400, 390, 110, 22, 120, -60, 1.3, 1.0),
+        MP(350, 490, 130, 22, 90, -25, 0.9, 0),
+        MP(1400, 410, 140, 22, 100, -35, 0.95, 0.5),
       ],
       unstableTiles: [
-        UT(440, 480, 84),
-        UT(1530, 430, 90),
-        UT(1890, 410, 74),
+        UT(420, 480, 96),
       ],
       sporeClouds: [
-        SC(670, 380, 56, 80, 0.65, 4.8, 0),
-        SC(1190, 320, 56, 85, 0.65, 4.8, 1.5),
-        SC(1960, 280, 54, 75, 0.65, 4.6, 2.2),
+        SC(1190, 320, 46, 50, 0.45, 6.0, 0),
       ],
       spores: [
         SP(160, 480),
@@ -378,22 +378,19 @@ window.Game.Levels = (function () {
         SP(2260, 230),
       ],
       springs: [
-        SPR(1820, 454),
-        SPR(2040, 344),
+        SPR(800, 454),
+        SPR(1860, 454),
+        SPR(2080, 344),
       ],
       thorns: [
-        TH(620, 452, 60),
-        TH(1140, 392, 64),
-        TH(1700, 452, 54),
+        TH(1160, 392, 44),
       ],
       beetles: [
-        B(560, 448, 550, 770, 75),
-        B(1090, 388, 1070, 1300, 78),
-        B(1650, 448, 1645, 1800, 72),
+        B(600, 448, 560, 760, 58),
       ],
-      checkpoints: [CP(1080, 358), CP(1680, 418)],
+      checkpoints: [CP(1050, 358), CP(1660, 418)],
       solenoids: [
-        SOL(890, 242, "s5a"),
+        SOL(920, 242, "s5a"),
         SOL(1750, 422, "s5b"),
       ],
       pinLocks: [
@@ -403,38 +400,39 @@ window.Game.Levels = (function () {
     },
 
     // =========================================================================
-    // LEVEL 6: Flora Master Challenge (Grand finale combining all mechanics)
+    // LEVEL 6: Flora Master Challenge (Beginner-friendly grand finale)
     // =========================================================================
     {
       name: "Flora Master Challenge",
+      startingLives: 8,
       theme: { skyTop: "#1a2238", skyBottom: "#3b5968", arch: "rgba(242,204,115,0.14)" },
       width: 2760,
       height: 720,
       spawn: { x: 60, y: 540 },
       goal: { x: 2620, y: 124, w: 46, h: 76 },
+      signs: [
+        { x: 1210, y: 425, text: "SAFE ZONE" },
+        { x: 1950, y: 335, text: "SAFE ZONE" },
+      ],
       platforms: [
-        P(0, 600, 260, 120),
-        P(340, 520, 180, 30, "brass"),
-        P(600, 440, 220, 30),
-        P(1080, 480, 260, 240, "brass"),
-        P(1390, 320, 180, 30),
-        P(1840, 390, 220, 30, "brass"),
-        P(2120, 310, 180, 30),
+        P(0, 600, 340, 120),
+        P(340, 520, 240, 30, "brass"),
+        P(600, 440, 280, 30),
+        P(1040, 480, 340, 240, "brass"),
+        P(1390, 320, 240, 30),
+        P(1810, 390, 280, 30, "brass"),
+        P(2100, 310, 260, 30),
         P(2380, 200, 380, 520, "brass"),
       ],
       movingPlatforms: [
-        MP(860, 440, 100, 22, 110, -60, 1.3, 0),
-        MP(1610, 340, 104, 22, 115, 0, 1.35, 0.7),
+        MP(880, 450, 130, 22, 95, -40, 0.9, 0),
+        MP(1630, 350, 140, 22, 100, 0, 0.95, 0.7),
       ],
       unstableTiles: [
-        UT(970, 460, 90),
-        UT(1730, 370, 90),
-        UT(2290, 250, 80),
+        UT(2290, 250, 96),
       ],
       sporeClouds: [
-        SC(720, 350, 56, 80, 0.65, 4.8, 0),
-        SC(1470, 240, 54, 75, 0.7, 4.6, 1.2),
-        SC(2050, 290, 56, 80, 0.65, 4.6, 2.5),
+        SC(1490, 240, 46, 50, 0.45, 6.0, 0),
       ],
       spores: [
         SP(160, 550),
@@ -449,20 +447,16 @@ window.Game.Levels = (function () {
         SP(2520, 150),
       ],
       springs: [
-        SPR(1280, 464),
-        SPR(2240, 294),
+        SPR(1310, 464),
+        SPR(2270, 294),
       ],
       thorns: [
-        TH(660, 422, 54),
-        TH(1140, 462, 60),
-        TH(1900, 372, 54),
+        TH(1140, 462, 44),
       ],
       beetles: [
-        B(610, 418, 605, 780, 72),
-        B(1100, 458, 1090, 1265, 78),
-        B(1850, 368, 1845, 2020, 78),
+        B(640, 418, 620, 820, 58),
       ],
-      checkpoints: [CP(1100, 428), CP(1860, 338)],
+      checkpoints: [CP(1070, 428), CP(1850, 338)],
       solenoids: [
         SOL(1190, 432, "s6a"),
         SOL(1450, 272, "s6b"),
@@ -482,6 +476,7 @@ window.Game.Levels = (function () {
     return {
       index,
       name: raw.name,
+      startingLives: raw.startingLives,
       theme: { ...raw.theme },
       width: raw.width,
       height: raw.height,

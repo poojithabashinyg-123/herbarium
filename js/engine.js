@@ -181,7 +181,7 @@ window.Game = window.Game || {};
     camX = 0;
     camY = Math.max(0, level.height - C.VIEW_H);
     Input.clearEdges();
-    State.startLevel(index, keepRunTotals);
+    State.startLevel(index, keepRunTotals, level.startingLives || C.MAX_LIVES);
     setOverlay(null);
     updateHUD();
   }
