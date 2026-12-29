@@ -13,6 +13,7 @@ window.Game.Input = (function () {
     pause: null,
     restart: null,
     mute: null,
+    interact: null,
   };
 
   function mapKey(code) {
@@ -45,6 +46,8 @@ window.Game.Input = (function () {
         if (listeners.restart) listeners.restart();
       } else if (e.code === "KeyM") {
         if (listeners.mute) listeners.mute();
+      } else if (e.code === "KeyE" || e.code === "KeyF" || e.code === "Enter") {
+        if (listeners.interact) listeners.interact();
       }
     }
   });

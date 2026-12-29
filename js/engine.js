@@ -115,6 +115,29 @@ window.Game = window.Game || {};
     btnMute.textContent = Audio.isMuted() ? "🔇" : "🔊";
   }
 
+  function activateSolenoid(sol) {
+    if (sol.active) return;
+    sol.active = true;
+    Audio.solenoid();
+    triggerShake(4, 0.16);
+    Entities.spawnBurst(particles, sol.x + sol.w / 2, sol.y + sol.h / 2, C.PALETTE.portal, 14, 150);
+    for (const lock of level.pinLocks || []) {
+      if (lock.id === sol.id && !lock.open) {
+        lock.open = true;
+        Audio.unlock();
+        Entities.spawnBurst(particles, lock.x + lock.w / 2, lock.y + lock.h / 2, C.PALETTE.brassBright, 12, 130);
+      }
+    }
+  }
+
+  function tryInteract() {
+    if (!State.isMode(MODES.PLAYING)) return;
+    for (const sol of level.solenoids || []) {
+      if (!sol.active && sol.inRange) {
+        activateSolenoid(sol);
+      }
+    }
+  }
   function triggerShake(mag, duration) {
     shakeMag = mag;
     shakeTimer = duration;
@@ -277,6 +300,15 @@ window.Game = window.Game || {};
     player.scaleX += (1 - player.scaleX) * Math.min(1, dt * 14);
     player.scaleY += (1 - player.scaleY) * Math.min(1, dt * 14);
 
+    // Update animation state
+    if (!player.grounded) {
+      player.animState = player.vy < 0 ? "jump" : "fall";
+    } else if (Math.abs(player.vx) > 20) {
+      player.animState = "run";
+    } else {
+      player.animState = "idle";
+    }
+
     if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
 
     // Fall out of world
@@ -312,20 +344,15 @@ window.Game = window.Game || {};
       }
     }
 
-    // Solenoid machines & pin-locks
+    // Solenoid machines & pin-locks (touch or press [E] within range)
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
     for (const sol of level.solenoids || []) {
+      const sx = sol.x + sol.w / 2;
+      const sy = sol.y + sol.h / 2;
+      sol.inRange = !sol.active && Math.hypot(px - sx, py - sy) < 72;
       if (!sol.active && Entities.aabbOverlap(player, sol)) {
-        sol.active = true;
-        Audio.solenoid();
-        triggerShake(4, 0.16);
-        Entities.spawnBurst(particles, sol.x + sol.w / 2, sol.y + sol.h / 2, C.PALETTE.portal, 14, 150);
-        for (const lock of level.pinLocks || []) {
-          if (lock.id === sol.id && !lock.open) {
-            lock.open = true;
-            Audio.unlock();
-            Entities.spawnBurst(particles, lock.x + lock.w / 2, lock.y + lock.h / 2, C.PALETTE.brassBright, 12, 130);
-          }
-        }
+        activateSolenoid(sol);
       }
     }
 
@@ -535,6 +562,7 @@ window.Game = window.Game || {};
     }
   });
   Input.onAction("mute", toggleMute);
+  Input.onAction("interact", tryInteract);
 
   // Brief staged loading sequence before entering menu
   function runLoadingSequence() {

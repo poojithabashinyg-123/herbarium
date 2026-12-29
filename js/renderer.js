@@ -327,15 +327,21 @@ window.Game.Renderer = (function () {
     const cx = p.x + p.w / 2;
     const bottomY = p.y + p.h;
 
+    // Expressive animation states: idle, run, jump, fall
+    const breath = p.animState === "idle" ? Math.sin(time * 3.5) * 0.03 : 0;
+    const tilt = p.animState === "run" ? 0.09 : p.animState === "jump" ? -0.06 : p.animState === "fall" ? 0.05 : 0;
+
     ctx.save();
     ctx.translate(cx, bottomY);
-    ctx.scale(p.scaleX * p.facing, p.scaleY);
+    ctx.scale(p.scaleX * p.facing, (p.scaleY + breath));
+    ctx.rotate(tilt);
 
-    // Legs (tiny walking swing)
-    const runSwing = Math.abs(p.vx) > 20 && p.grounded ? Math.sin(p.animTime * 16) * 5 : 0;
+    // Legs (walking swing or tucked jump pose)
+    const runSwing = p.animState === "run" ? Math.sin(p.animTime * 16) * 5 : 0;
+    const legLift = p.animState === "jump" ? -3 : p.animState === "fall" ? 2 : 0;
     ctx.fillStyle = "#4d3616";
-    ctx.fillRect(-9 + runSwing * 0.6, -6, 6, 6);
-    ctx.fillRect(3 - runSwing * 0.6, -6, 6, 6);
+    ctx.fillRect(-9 + runSwing * 0.6, -6 + legLift, 6, 6);
+    ctx.fillRect(3 - runSwing * 0.6, -6 - legLift * 0.5, 6, 6);
 
     // Brass-coil body
     ctx.fillStyle = P.brass;
@@ -497,6 +503,23 @@ window.Game.Renderer = (function () {
       ctx.beginPath();
       ctx.arc(x + w / 2, y + h / 2, 30, 0, Math.PI * 2);
       ctx.fill();
+    } else if (s.inRange) {
+      // Floating [E] interact prompt
+      const bob = Math.sin(time * 5) * 3;
+      const px = x + w / 2;
+      const py = y - 16 + bob;
+      ctx.fillStyle = "rgba(19, 34, 28, 0.9)";
+      ctx.strokeStyle = P.brassBright;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(px - 14, py - 11, 28, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = P.brassBright;
+      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("E", px, py + 0.5);
     }
   }
 

@@ -19,6 +19,7 @@ window.Game.Entities = (function () {
       scaleX: 1,
       scaleY: 1,
       animTime: 0,
+      animState: "idle",
       ridingPlatform: null,
     };
   }
