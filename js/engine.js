@@ -134,7 +134,23 @@ window.Game = window.Game || {};
     if (!State.isMode(MODES.PLAYING)) return;
     for (const sol of level.solenoids || []) {
       if (!sol.active && sol.inRange) {
-        activateSolenoid(sol);
+        const dist = Math.abs(sol.pulsePhase - 0.5);
+        const halfWin = (sol.pulseWindow / sol.pulsePeriod) * 0.5;
+        if (dist <= halfWin) {
+          sol.pulseProgress += 1;
+          sol.pulseFeedback = 0.28;
+          Audio.spore();
+          Entities.spawnBurst(particles, sol.x + sol.w / 2, sol.y + sol.h / 2, C.PALETTE.portal, 10, 110);
+          if (sol.pulseProgress >= sol.pulseTotal) {
+            activateSolenoid(sol);
+          }
+        } else {
+          sol.pulseProgress = Math.max(0, sol.pulseProgress - 1);
+          sol.pulseFeedback = -0.28;
+          Audio.hurt();
+          triggerShake(3, 0.12);
+          Entities.spawnBurst(particles, sol.x + sol.w / 2, sol.y + sol.h / 2, C.PALETTE.dangerBright, 6, 80);
+        }
       }
     }
   }
@@ -344,15 +360,17 @@ window.Game = window.Game || {};
       }
     }
 
-    // Solenoid machines & pin-locks (touch or press [E] within range)
+    // Solenoid machines & pin-locks (align & press [E] on the rhythmic pulse)
     const px = player.x + player.w / 2;
     const py = player.y + player.h / 2;
     for (const sol of level.solenoids || []) {
       const sx = sol.x + sol.w / 2;
       const sy = sol.y + sol.h / 2;
-      sol.inRange = !sol.active && Math.hypot(px - sx, py - sy) < 72;
-      if (!sol.active && Entities.aabbOverlap(player, sol)) {
-        activateSolenoid(sol);
+      sol.inRange = !sol.active && Math.hypot(px - sx, py - sy) < 78;
+      if (!sol.active) {
+        sol.pulsePhase = (sol.pulsePhase + dt / sol.pulsePeriod) % 1;
+        if (sol.pulseFeedback > 0) sol.pulseFeedback = Math.max(0, sol.pulseFeedback - dt);
+        else if (sol.pulseFeedback < 0) sol.pulseFeedback = Math.min(0, sol.pulseFeedback + dt);
       }
     }
 

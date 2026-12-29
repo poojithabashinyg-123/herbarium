@@ -13,6 +13,27 @@ window.Game.Levels = (function () {
     x, y, w: 32, h: 22, minX, maxX, dir: 1, speed, alive: true,
   });
   const CP = (x, y) => ({ x, y, w: 24, h: 52, active: false });
+  const SOL = (x, y, id) => ({
+    x, y, w: 40, h: 48, id,
+    active: false,
+    inRange: false,
+    pulsePhase: 0,
+    pulseProgress: 0,
+    pulseFeedback: 0, // >0 hit flash, <0 miss flash
+    pulseTotal: 2,
+    pulsePeriod: 1.4,
+    pulseWindow: 0.28,
+  });
+
+  // Progressive rhythmic pulse difficulty across levels 1-6
+  const PULSE_DIFFICULTY = [
+    { total: 2, period: 1.45, window: 0.28 }, // Level 1
+    { total: 2, period: 1.25, window: 0.25 }, // Level 2
+    { total: 3, period: 1.12, window: 0.22 }, // Level 3
+    { total: 3, period: 0.98, window: 0.19 }, // Level 4
+    { total: 4, period: 0.88, window: 0.17 }, // Level 5
+    { total: 5, period: 0.78, window: 0.15 }, // Level 6
+  ];
 
   // Reusable level layout building blocks
   const Builders = {
@@ -372,7 +393,20 @@ window.Game.Levels = (function () {
       thorns: raw.thorns.map((t) => ({ ...t })),
       beetles: raw.beetles.map((b) => ({ ...b, alive: true })),
       checkpoints: raw.checkpoints.map((c) => ({ ...c, active: false })),
-      solenoids: (raw.solenoids || []).map((s) => ({ ...s, active: false, pulse: 0 })),
+      solenoids: (raw.solenoids || []).map((s) => {
+        const diff = PULSE_DIFFICULTY[index] || PULSE_DIFFICULTY[0];
+        return {
+          ...s,
+          active: false,
+          inRange: false,
+          pulsePhase: 0,
+          pulseProgress: 0,
+          pulseFeedback: 0,
+          pulseTotal: diff.total,
+          pulsePeriod: diff.period,
+          pulseWindow: diff.window,
+        };
+      }),
       pinLocks: (raw.pinLocks || []).map((l) => ({ ...l, open: false, openProgress: 0 })),
       vines: deco.vines,
       flowers: deco.flowers,

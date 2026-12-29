@@ -510,29 +510,66 @@ window.Game.Renderer = (function () {
       ctx.textAlign = "center";
       ctx.fillText("ACTIVE", x + w / 2, y - 10);
     } else if (s.inRange) {
-      // Alignment reticle ring around solenoid
+      const cx = x + w / 2;
+      const cy = y + h / 2;
+      const dist = Math.min(Math.abs(s.pulsePhase - 0.5), 0.5);
+      const inWindow = dist <= (s.pulseWindow / s.pulsePeriod) * 0.5;
+
+      // Static target ring
       ctx.save();
-      ctx.strokeStyle = P.portal;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = inWindow ? P.portal : "rgba(242, 204, 115, 0.45)";
+      ctx.lineWidth = inWindow ? 3 : 2;
       ctx.beginPath();
-      ctx.arc(x + w / 2, y + h / 2, 32 + Math.sin(time * 6) * 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Contracting rhythmic pulse ring
+      const ringR = 16 + (1 - Math.abs(s.pulsePhase - 0.5) * 2) * 24;
+      ctx.strokeStyle =
+        s.pulseFeedback > 0
+          ? P.portal
+          : s.pulseFeedback < 0
+            ? P.dangerBright
+            : inWindow
+              ? "#fff59e"
+              : P.brassBright;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
 
-      // Floating [E] interact prompt
-      const bob = Math.sin(time * 5) * 3;
-      const px = x + w / 2;
-      const py = y - 18 + bob;
-      ctx.fillStyle = "rgba(19, 34, 28, 0.92)";
+      // Progress bar above solenoid
+      const barW = 54;
+      const barH = 7;
+      const bx = cx - barW / 2;
+      const by = y - 20;
+      ctx.fillStyle = "rgba(19, 34, 28, 0.9)";
       ctx.strokeStyle = P.brassBright;
+      ctx.lineWidth = 1;
+      ctx.fillRect(bx, by, barW, barH);
+      ctx.strokeRect(bx, by, barW, barH);
+
+      const segW = (barW - 2) / s.pulseTotal;
+      for (let i = 0; i < s.pulseTotal; i++) {
+        if (i < s.pulseProgress) {
+          ctx.fillStyle = P.portal;
+          ctx.fillRect(bx + 1 + i * segW, by + 1, segW - 1.5, barH - 2);
+        }
+      }
+
+      // Floating [E] prompt
+      const px = cx;
+      const py = by - 14 + Math.sin(time * 5) * 2;
+      ctx.fillStyle = inWindow ? P.portal : "rgba(19, 34, 28, 0.92)";
+      ctx.strokeStyle = inWindow ? "#fff" : P.brassBright;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(px - 14, py - 11, 28, 22, 6);
+      ctx.roundRect(px - 14, py - 10, 28, 20, 6);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = P.brassBright;
-      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.fillStyle = inWindow ? "#102019" : P.brassBright;
+      ctx.font = "bold 11px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("E", px, py + 0.5);
