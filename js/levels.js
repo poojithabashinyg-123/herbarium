@@ -66,7 +66,6 @@ window.Game.Levels = (function () {
       ];
     },
   };
-  const SOL = (x, y, id) => ({ x, y, w: 40, h: 48, id, active: false, pulse: 0 });
   const LOCK = (x, y, w, h, id) => ({ x, y, w, h, id, open: false, openProgress: 0 });
   const FL = (x, y, color = "#ff8fa3", size = 1) => ({ x, y, color, size, phase: (x * 0.05) });
   const VN = (x, y, len) => ({ x, y, len, phase: (x * 0.03) });
