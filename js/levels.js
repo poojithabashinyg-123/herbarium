@@ -93,15 +93,22 @@ window.Game.Levels = (function () {
 
   const LEVELS = [
     // =========================================================================
-    // LEVEL 1: Sunlit Conservatory (Gentle intro: jumps, spores, spring, goal)
+    // LEVEL 1: Botanical Basics (Beginner-friendly tutorial chamber)
+    // Teaches: movement, jumping, solenoid alignment, pulses & pin-lock activation
     // =========================================================================
     {
-      name: "Sunlit Conservatory",
+      name: "Botanical Basics",
       theme: { skyTop: "#1f3e31", skyBottom: "#4d7c5f", arch: "rgba(242,204,115,0.09)" },
       width: 1920,
       height: 620,
       spawn: { x: 60, y: 420 },
       goal: { x: 1790, y: 224, w: 46, h: 76 },
+      signs: [
+        { x: 140, y: 410, text: "A / D to move" },
+        { x: 460, y: 375, text: "SPACE to jump" },
+        { x: 1160, y: 335, text: "Press E on the pulse!" },
+        { x: 1620, y: 120, text: "Pin-lock opens!" },
+      ],
       platforms: [
         P(0, 480, 420, 140),
         P(500, 440, 220, 180),
@@ -451,6 +458,7 @@ window.Game.Levels = (function () {
       pinLocks: (raw.pinLocks || []).map((l) => ({ ...l, open: false, openProgress: 0 })),
       vines: deco.vines,
       flowers: deco.flowers,
+      signs: raw.signs ? raw.signs.map((sg) => ({ ...sg })) : [],
     };
   }
 

@@ -758,6 +758,26 @@ window.Game.Renderer = (function () {
     // Hanging conservatory vines
     for (const v of level.vines || []) drawVine(ctx, v, time);
 
+    // Optional in-world tutorial signposts
+    if (level.signs && level.signs.length) {
+      ctx.save();
+      ctx.font = "bold 12px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      for (const sg of level.signs) {
+        const tw = ctx.measureText(sg.text).width + 16;
+        ctx.fillStyle = "rgba(19, 34, 28, 0.78)";
+        ctx.strokeStyle = "rgba(242, 204, 115, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(sg.x - tw / 2, sg.y - 12, tw, 24, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = P.brassBright;
+        ctx.fillText(sg.text, sg.x, sg.y + 4);
+      }
+      ctx.restore();
+    }
+
     // Conduit wires linking solenoids to pin-locks
     drawConduits(ctx, level, time);
 
