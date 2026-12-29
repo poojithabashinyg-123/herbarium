@@ -137,52 +137,67 @@ window.Game.Levels = (function () {
     },
 
     // =========================================================================
-    // LEVEL 2: Copper Trellis (Vertical climb, first beetle, spring chain)
+    // LEVEL 2: Dual-Lane Conservatory (Upper & lower parallel lanes)
+    // Features: multiple pin-locks, unstable tiles, moderate pulse challenges
     // =========================================================================
     {
-      name: "Copper Trellis",
+      name: "Dual-Lane Conservatory",
       theme: { skyTop: "#20343a", skyBottom: "#4b6f63", arch: "rgba(217,164,65,0.12)" },
-      width: 2040,
+      width: 2140,
       height: 680,
       spawn: { x: 60, y: 490 },
-      goal: { x: 1900, y: 184, w: 46, h: 76 },
+      goal: { x: 2000, y: 264, w: 46, h: 76 },
       platforms: [
-        P(0, 550, 340, 130),
-        P(420, 510, 300, 170, "brass"),
-        P(800, 450, 180, 30),
-        P(1020, 540, 300, 140),
-        P(1180, 340, 220, 32, "brass"),
-        P(1460, 390, 220, 32),
-        P(1760, 260, 280, 420),
-        // High bonus ledge
-        P(520, 340, 140, 28, "brass"),
+        // Shared start landing
+        P(0, 550, 300, 130),
+        // Upper brass trellis lane
+        P(340, 340, 260, 28, "brass"),
+        P(740, 320, 240, 28, "brass"),
+        P(1140, 320, 260, 28, "brass"),
+        P(1540, 340, 200, 28, "brass"),
+        // Lower moss conservatory lane
+        P(380, 540, 260, 140),
+        P(780, 520, 260, 160),
+        P(1180, 530, 260, 150),
+        P(1560, 500, 180, 180),
+        // Converging exit chamber
+        P(1820, 340, 320, 340, "brass"),
       ],
       movingPlatforms: [],
-      unstableTiles: [UT(990, 480, 74)],
-      sporeClouds: [SC(1240, 270, 56, 85, 0.7, 4.8, 1.0)],
+      unstableTiles: [
+        UT(625, 330, 90),
+        UT(1010, 320, 96),
+        UT(665, 530, 86),
+        UT(1065, 525, 86),
+      ],
+      sporeClouds: [
+        SC(900, 420, 56, 85, 0.7, 4.8, 0.5),
+        SC(1460, 410, 54, 75, 0.75, 4.6, 1.8),
+      ],
       spores: [
         SP(200, 500),
-        SP(560, 460), SP(620, 460),
-        SP(580, 290),
-        SP(880, 400),
-        SP(1120, 490),
-        SP(1280, 290),
-        SP(1560, 340),
-        SP(1840, 210),
+        SP(460, 290), SP(860, 270), SP(1260, 270),
+        SP(500, 490), SP(900, 470), SP(1300, 480),
+        SP(1940, 290),
       ],
       springs: [
-        SPR(450, 494),
-        SPR(1140, 524),
-        SPR(1610, 374),
+        SPR(250, 534),  // launch to upper lane
+        SPR(1660, 484), // return from lower lane to exit
       ],
-      thorns: [TH(1230, 522, 60)],
+      thorns: [TH(840, 502, 52)],
       beetles: [
-        B(530, 488, 490, 680, 82),
-        B(1240, 318, 1190, 1365, 92),
+        B(1200, 508, 1190, 1390, 88),
+        B(1560, 318, 1550, 1690, 82),
       ],
-      checkpoints: [CP(1050, 488)],
-      solenoids: [SOL(540, 292, "s2")],
-      pinLocks: [LOCK(1785, 120, 26, 140, "s2")],
+      checkpoints: [CP(1220, 268)],
+      solenoids: [
+        SOL(1270, 272, "s2a"), // upper lane solenoid
+        SOL(1290, 482, "s2b"), // lower lane solenoid
+      ],
+      pinLocks: [
+        LOCK(1845, 200, 26, 140, "s2a"),
+        LOCK(1910, 200, 26, 140, "s2b"),
+      ],
     },
 
     // =========================================================================
