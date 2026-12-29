@@ -576,14 +576,41 @@ window.Game.Renderer = (function () {
     }
   }
 
-  function drawPinLock(ctx, l) {
-    const slide = l.openProgress * (l.h - 14);
-    const drawH = Math.max(12, l.h - slide);
+  function drawPinLock(ctx, l, time) {
+    const slide = l.openProgress * (l.h - 16);
+    const drawH = Math.max(14, l.h - slide);
+    const cx = l.x + l.w / 2;
 
     // Frame guide rails
     ctx.strokeStyle = P.brassDark;
     ctx.lineWidth = 3;
     ctx.strokeRect(l.x - 2, l.y - 2, l.w + 4, l.h + 4);
+
+    // Expanding unlocking shockwave ring
+    if (l.unlockFlash && l.unlockFlash > 0) {
+      const p = 1 - l.unlockFlash;
+      ctx.save();
+      ctx.strokeStyle = `rgba(108, 229, 200, ${l.unlockFlash})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, l.y + l.h / 2, 16 + p * 54, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Mechanical rotating brass gear on top rail
+    ctx.save();
+    ctx.translate(cx, l.y - 2);
+    ctx.rotate(l.open ? time * 3.5 : 0);
+    ctx.fillStyle = l.open ? P.portal : P.brass;
+    for (let i = 0; i < 6; i++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.fillRect(-3, -10, 6, 4);
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
     // Gate body
     ctx.fillStyle = l.open ? "rgba(79, 155, 94, 0.55)" : "#5c421d";
@@ -591,29 +618,37 @@ window.Game.Renderer = (function () {
     ctx.fillStyle = l.open ? P.portal : P.brass;
     ctx.fillRect(l.x + 3, l.y + 3, l.w - 6, Math.max(6, drawH - 6));
 
-    // Mechanical lock pin badge + status label
-    if (!l.open && drawH > 30) {
-      const cy = l.y + drawH / 2;
-      ctx.fillStyle = "#2b1c0a";
+    // Botanical flower lock emblem (bud when locked, glowing bloom when unlocked)
+    const flowerY = l.open ? l.y + 10 : l.y + drawH / 2;
+    const bloom = l.openProgress;
+    if (l.open) {
+      ctx.fillStyle = `rgba(108, 229, 200, ${0.22 + Math.sin(time * 5) * 0.08})`;
       ctx.beginPath();
-      ctx.arc(l.x + l.w / 2, cy, 7, 0, Math.PI * 2);
+      ctx.arc(cx, flowerY, 20, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = P.dangerBright;
-      ctx.beginPath();
-      ctx.arc(l.x + l.w / 2, cy, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Alignment chevron on top of locked gate
-      ctx.fillStyle = P.brassBright;
-      ctx.font = "bold 10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("LOCKED", l.x + l.w / 2, l.y - 8);
-    } else if (l.open) {
-      ctx.fillStyle = P.portal;
-      ctx.font = "bold 10px ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("OPEN", l.x + l.w / 2, l.y - 8);
     }
+
+    // Petals
+    const petalCount = 5;
+    for (let i = 0; i < petalCount; i++) {
+      const a = (i * Math.PI * 2) / petalCount + bloom * 0.6;
+      const dist = 2.5 + bloom * 6.5;
+      ctx.fillStyle = l.open ? "#ffe87a" : "#b85c4d";
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, flowerY + Math.sin(a) * dist, 3.2 + bloom * 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Center core
+    ctx.fillStyle = l.open ? "#ffffff" : "#2b1c0a";
+    ctx.beginPath();
+    ctx.arc(cx, flowerY, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Status label
+    ctx.fillStyle = l.open ? P.portal : P.brassBright;
+    ctx.font = "bold 10px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(l.open ? "OPEN" : "LOCKED", cx, l.y - 16);
   }
 
   function render(ctx, state) {
@@ -638,7 +673,7 @@ window.Game.Renderer = (function () {
     for (const th of level.thorns) drawThorns(ctx, th);
     for (const sp of level.springs) drawSpring(ctx, sp);
     for (const sol of level.solenoids || []) drawSolenoid(ctx, sol, time);
-    for (const lock of level.pinLocks || []) drawPinLock(ctx, lock);
+    for (const lock of level.pinLocks || []) drawPinLock(ctx, lock, time);
     for (const cp of level.checkpoints) drawCheckpoint(ctx, cp, time);
     drawGoalPortal(ctx, level.goal, time);
     for (const s of level.spores) drawSpore(ctx, s, time);

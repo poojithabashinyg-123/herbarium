@@ -124,8 +124,9 @@ window.Game = window.Game || {};
     for (const lock of level.pinLocks || []) {
       if (lock.id === sol.id && !lock.open) {
         lock.open = true;
+        lock.unlockFlash = 1.0;
         Audio.unlock();
-        Entities.spawnBurst(particles, lock.x + lock.w / 2, lock.y + lock.h / 2, C.PALETTE.brassBright, 12, 130);
+        Entities.spawnBurst(particles, lock.x + lock.w / 2, lock.y + lock.h / 2, C.PALETTE.brassBright, 16, 150);
       }
     }
   }
@@ -377,6 +378,9 @@ window.Game = window.Game || {};
     for (const lock of level.pinLocks || []) {
       if (lock.open && lock.openProgress < 1) {
         lock.openProgress = Math.min(1, lock.openProgress + dt * 2.2);
+      }
+      if (lock.unlockFlash && lock.unlockFlash > 0) {
+        lock.unlockFlash = Math.max(0, lock.unlockFlash - dt * 1.4);
       }
     }
 
