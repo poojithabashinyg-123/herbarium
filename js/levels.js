@@ -13,6 +13,29 @@ window.Game.Levels = (function () {
     x, y, w: 32, h: 22, minX, maxX, dir: 1, speed, alive: true,
   });
   const CP = (x, y) => ({ x, y, w: 24, h: 52, active: false });
+
+  // Reusable level layout building blocks
+  const Builders = {
+    // Wide stable landing area / starting pad
+    landingArea(x, y, w = 280, groundBottom = 720, kind = "moss") {
+      return P(x, y, w, Math.max(40, groundBottom - y), kind);
+    },
+    // Elevated floating platform ledge
+    elevated(x, y, w = 180, kind = "brass") {
+      return P(x, y, w, 30, kind);
+    },
+    // Ascending or descending stepping platforms across a gap
+    stairs(startX, startY, count, stepX = 180, stepY = -60, w = 120, kind = "brass") {
+      return Array.from({ length: count }, (_, i) => P(startX + i * stepX, startY + i * stepY, w, 28, kind));
+    },
+    // Safe platform pair separated by a jumpable gap (<= 160px)
+    gapPair(x, y, leftW, gapW, rightW, rightY = y, groundBottom = 720, kind = "moss") {
+      return [
+        P(x, y, leftW, Math.max(40, groundBottom - y), kind),
+        P(x + leftW + gapW, rightY, rightW, Math.max(40, groundBottom - rightY), kind),
+      ];
+    },
+  };
   const SOL = (x, y, id) => ({ x, y, w: 40, h: 48, id, active: false, pulse: 0 });
   const LOCK = (x, y, w, h, id) => ({ x, y, w, h, id, open: false, openProgress: 0 });
   const FL = (x, y, color = "#ff8fa3", size = 1) => ({ x, y, color, size, phase: (x * 0.05) });
@@ -358,6 +381,7 @@ window.Game.Levels = (function () {
 
   return {
     count: LEVELS.length,
+    Builders,
     getMeta(index) {
       return { index, name: LEVELS[index].name };
     },
