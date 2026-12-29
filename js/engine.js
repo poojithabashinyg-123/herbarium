@@ -652,6 +652,13 @@ window.Game = window.Game || {};
   });
 
   btnMute.addEventListener("click", toggleMute);
+  const volumeSlider = document.getElementById("volumeSlider");
+  if (volumeSlider) {
+    volumeSlider.addEventListener("input", (e) => {
+      Audio.unlock();
+      Audio.setVolume(e.target.value);
+    });
+  }
   btnRestart.addEventListener("click", () => {
     if (State.isMode(MODES.PLAYING) || State.isMode(MODES.PAUSED)) {
       startLevel(State.get().currentLevelIndex, true);

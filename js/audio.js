@@ -2,13 +2,20 @@ window.Game = window.Game || {};
 
 window.Game.Audio = (function () {
   let ctx = null;
+  let masterGain = null;
   let muted = false;
+  let volume = 0.8;
 
   function ensureContext() {
     if (muted) return null;
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
+      if (AudioCtx) {
+        ctx = new AudioCtx();
+        masterGain = ctx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(ctx.destination);
+      }
     }
     if (ctx && ctx.state === "suspended") {
       ctx.resume().catch(() => {});
@@ -16,9 +23,9 @@ window.Game.Audio = (function () {
     return ctx;
   }
 
-  function tone(freq, endFreq, duration, type = "sine", volume = 0.12, delay = 0) {
+  function tone(freq, endFreq, duration, type = "sine", vol = 0.12, delay = 0) {
     const c = ensureContext();
-    if (!c) return;
+    if (!c || !masterGain) return;
     const now = c.currentTime + delay;
     const osc = c.createOscillator();
     const gain = c.createGain();
@@ -28,10 +35,10 @@ window.Game.Audio = (function () {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
     }
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(c.destination);
+    gain.connect(masterGain);
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
@@ -43,8 +50,21 @@ window.Game.Audio = (function () {
     isMuted() {
       return muted;
     },
+    getVolume() {
+      return volume;
+    },
+    setVolume(v) {
+      volume = Math.max(0, Math.min(1, Number(v)));
+      if (masterGain && ctx) {
+        masterGain.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.02);
+      }
+      return volume;
+    },
     toggleMute() {
       muted = !muted;
+      if (masterGain && ctx) {
+        masterGain.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.02);
+      }
       return muted;
     },
     jump() {
